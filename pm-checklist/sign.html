@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign the PM Visit Checklist</title>
+<style>
+  :root { --blue:#0B5DA7; --grey:#5A6470; --line:#C9D2DC; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         background:#F5F7FA; color:#1C1C1E; font-size:16px; }
+  header { background:#fff; border-bottom:3px solid var(--blue); padding:12px 16px; display:flex; align-items:center; gap:14px; }
+  header img { height:40px; }
+  header h1 { font-size:18px; margin:0; color:var(--blue); line-height:1.2; }
+  header h1 small { display:block; color:var(--grey); font-size:13px; font-weight:600; }
+  main { max-width:860px; margin:0 auto; padding:16px 12px 40px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:14px; padding:14px; }
+  .step h2 { margin:0 0 10px; font-size:15px; color:var(--blue); }
+  .step.off { opacity:.45; pointer-events:none; }
+  .file { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .file label.pick { display:inline-flex; align-items:center; min-height:48px; padding:12px 18px; border-radius:9px;
+                     background:var(--blue); color:#fff; font-weight:600; cursor:pointer; }
+  .file input { display:none; }
+  .info { color:var(--grey); font-size:14px; }
+  .sigs { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .sig h3 { margin:0 0 6px; font-size:13px; color:var(--blue); letter-spacing:.03em; }
+  .sig .who { font-size:13px; color:var(--grey); margin-bottom:6px; min-height:17px; }
+  .sigbox { height:130px; border:2px dashed var(--blue); border-radius:10px; background:#FBFDFF; display:flex;
+            align-items:center; justify-content:center; cursor:pointer; color:var(--blue); font-weight:600; user-select:none; }
+  .sigbox img { max-width:95%; max-height:90%; }
+  .sigbox.done { border-style:solid; border-color:var(--ok); }
+  .sigbox.already { border-style:solid; border-color:var(--line); color:var(--grey); cursor:default; font-weight:500; }
+  .sig .remove { margin-top:6px; background:none; border:none; color:#b42318; font-size:14px; cursor:pointer; padding:4px 0; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button.main { font:inherit; font-size:16px; font-weight:600; border-radius:9px; padding:12px 18px; min-height:48px;
+                border:1px solid var(--blue); background:var(--blue); color:#fff; cursor:pointer; }
+  button.sec { background:#fff; color:var(--blue); }
+  button:disabled { opacity:.5; }
+  .opt { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--grey); }
+  .opt input { width:22px; height:22px; }
+  .done-msg { color:var(--ok); font-weight:600; margin-top:10px; }
+  .err { color:#b42318; margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.jpg" alt="">
+  <h1>Sign the report<small>Clarus GC – PM Visit Checklist</small></h1>
+</header>
+<main>
+  <div class="step" id="s1">
+    <h2>1. Select the filled PDF</h2>
+    <div class="file">
+      <label class="pick">Choose PDF…<input type="file" id="file" accept="application/pdf,.pdf"></label>
+      <span class="info" id="fname">The PDF you filled and saved in Acrobat Reader.</span>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="step off" id="s2">
+    <h2>2. Sign (tap the box)</h2>
+    <div class="sigs">
+      <div class="sig" data-key="engineer"><h3>PERKINELMER ENGINEER</h3><div class="who"></div>
+        <div class="sigbox" role="button" tabindex="0"></div></div>
+      <div class="sig" data-key="customer"><h3>CUSTOMER</h3><div class="who"></div>
+        <div class="sigbox" role="button" tabindex="0"></div></div>
+    </div>
+  </div>
+
+  <div class="step off" id="s3">
+    <h2>3. Insert the signature(s) into the PDF</h2>
+    <div class="actions">
+      <button class="main" id="go">Validate &amp; download signed PDF</button>
+      <button class="main sec" id="share" hidden>Share…</button>
+      <label class="opt"><input type="checkbox" id="lock"> Lock the PDF (no more changes)</label>
+    </div>
+    <div class="done-msg" id="done"></div>
+  </div>
+</main>
+
+<script src="pdf-lib.min.js"></script>
+<script src="signpad.js"></script>
+<script>
+(function () {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const params = new URLSearchParams(location.search);
+  const wanted = params.get("who");                 // "engineer" | "customer" (from the PDF button)
+  const today = (() => { const d = new Date(); return [d.getDate(), d.getMonth() + 1].map((n) => String(n).padStart(2, "0")).join("/") + "/" + d.getFullYear(); })();
+  let pdfBytes = null, fileName = "", available = {}, sigs = {}, lastFile = null;
+
+  if (wanted) $(`.sig[data-key="${wanted}"] h3`)?.insertAdjacentHTML("beforeend", " ←");
+
+  $("#file").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    $("#err").textContent = ""; $("#done").textContent = ""; $("#share").hidden = true; sigs = {};
+    try {
+      pdfBytes = await f.arrayBuffer(); fileName = f.name;
+      const doc = await PDFLib.PDFDocument.load(pdfBytes);
+      const form = doc.getForm();
+      const has = (n) => { try { form.getField(n); return true; } catch (_) { return false; } };
+      const txt = (n) => { try { return form.getTextField(n).getText() || ""; } catch (_) { return ""; } };
+      available = { engineer: has("engineer_signature"), customer: has("customer_signature") };
+      if (!available.engineer && !available.customer) {
+        $("#err").textContent = "This PDF has no signature box left to sign (wrong file, or already signed).";
+        $("#s2").classList.add("off"); $("#s3").classList.add("off"); return;
+      }
+      $("#fname").textContent = `${f.name} – ${txt("model")} ${txt("serial_no")} ${txt("service_order")}`.trim();
+      $('.sig[data-key="engineer"] .who').textContent = txt("engineer_sign_name") || txt("engineer_name");
+      $('.sig[data-key="customer"] .who').textContent = txt("customer_sign_name") || txt("contact_name");
+      $("#s2").classList.remove("off"); $("#s3").classList.remove("off");
+      render();
+      if (wanted && available[wanted]) sign(wanted);
+    } catch (err) {
+      console.error(err); $("#err").textContent = "Could not read this PDF: " + err.message;
+    }
+  });
+
+  async function sign(key) {
+    if (!available[key]) return;
+    const png = await SignPad.open(key === "engineer" ? "PerkinElmer engineer signature" : "Customer signature");
+    if (png) { sigs[key] = png; render(); }
+  }
+  function render() {
+    $$(".sig").forEach((s) => {
+      const k = s.dataset.key, b = $(".sigbox", s);
+      s.querySelector(".remove")?.remove();
+      b.className = "sigbox"; b.onclick = b.onkeydown = null;
+      if (!available[k]) { b.classList.add("already"); b.textContent = "Already signed in this PDF"; return; }
+      if (sigs[k]) {
+        b.classList.add("done"); b.innerHTML = `<img src="${sigs[k]}" alt="Signature">`;
+        const rm = document.createElement("button"); rm.className = "remove"; rm.textContent = "Erase this signature";
+        rm.onclick = () => { delete sigs[k]; render(); }; s.append(rm);
+      } else b.innerHTML = "✍️&nbsp; Tap here to sign";
+      b.onclick = () => sign(k);
+      b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sign(k); } };
+    });
+  }
+
+  async function build() {
+    const doc = await PDFLib.PDFDocument.load(pdfBytes);
+    const form = doc.getForm();
+    // pdf-lib does not decode "\057" (escaped "/") inside DA strings: normalise them
+    for (const fld of form.getFields()) {
+      const fix = (o) => { const da = o.getDefaultAppearance && o.getDefaultAppearance();
+                           if (da && da.includes("\\057")) o.setDefaultAppearance(da.replace(/\\057/g, "/")); };
+      fix(fld.acroField); fld.acroField.getWidgets().forEach(fix);
+    }
+    for (const key of Object.keys(sigs)) {
+      const field = form.getField(`${key}_signature`);
+      const widget = field.acroField.getWidgets()[0], r = widget.getRectangle(), ref = widget.P();
+      const page = doc.getPages().find((p) => p.ref === ref) || doc.getPages()[doc.getPageCount() - 1];
+      form.removeField(field);
+      const img = await doc.embedPng(sigs[key]);
+      const pad = 4, bw = r.width - 2 * pad, bh = r.height - 2 * pad;
+      const s = Math.min(bw / img.width, bh / img.height), w = img.width * s, h = img.height * s;
+      page.drawImage(img, { x: r.x + (r.width - w) / 2, y: r.y + (r.height - h) / 2, width: w, height: h });
+      try { const d = form.getTextField(`${key}_sign_date`); if (!d.getText()) d.setText(today); } catch (_) {}
+    }
+    if ($("#lock").checked) form.flatten(); else form.updateFieldAppearances();
+    const out = await doc.save();
+    const base = fileName.replace(/\.pdf$/i, "").replace(/_signed$/i, "");
+    return new File([out], base + "_signed.pdf", { type: "application/pdf" });
+  }
+  $("#go").onclick = async () => {
+    if (!Object.keys(sigs).length) { alert("Please sign first (tap a signature box)."); return; }
+    const b = $("#go"); b.disabled = true;
+    try {
+      lastFile = await build();
+      const url = URL.createObjectURL(lastFile), a = document.createElement("a");
+      a.href = url; a.download = lastFile.name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      $("#done").textContent = `Signed PDF downloaded: ${lastFile.name}. Open it in Acrobat Reader.`;
+      if (navigator.canShare && navigator.canShare({ files: [lastFile] })) $("#share").hidden = false;
+    } catch (err) { console.error(err); alert("Error while signing the PDF: " + err.message); }
+    finally { b.disabled = false; }
+  };
+  $("#share").onclick = async () => { try { await navigator.share({ files: [lastFile], title: lastFile.name }); } catch (_) {} };
+})();
+</script>
+</body>
+</html>

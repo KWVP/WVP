@@ -26,6 +26,8 @@ GREY = HexColor("#5A6470")
 LINE = HexColor("#9AA5B1")
 FIELD_BG = HexColor("#F4F8FC")
 DATE_FMT = "dd/mm/yyyy"
+# public address of the touchscreen signature page (pm-checklist/sign.html on the website)
+SIGN_URL = "https://whitevalleypartners.com/pm-checklist/sign"
 
 item_style = ParagraphStyle("item", fontName="Helvetica", fontSize=8.6, leading=10.4)
 
@@ -283,32 +285,52 @@ def build():
     writer = PdfWriter(clone_from=reader)
     acro = writer._root_object["/AcroForm"]
     fields = acro["/Fields"]
+    def js(code):
+        return DictionaryObject({NameObject("/S"): NameObject("/JavaScript"),
+                                 NameObject("/JS"): TextStringObject(code)})
+
+    helv = acro["/DR"]["/Font"]["/Helv"]
     for page_idx, name, rect in sig_fields:
         page = writer.pages[page_idx]
-        sig = DictionaryObject({
+        who = name.replace("_signature", "")
+        w, h = rect[2] - rect[0], rect[3] - rect[1]
+        # push button: shows "Click here to sign", opens the touchscreen signature page
+        cap = "Click here to sign"
+        tw = len(cap) * 9 * 0.5
+        ap = StreamObject()
+        ap.set_data(f"BT /Helv 9 Tf 0.043 0.365 0.655 rg {(w - tw) / 2:.1f} {h / 2 - 3:.1f} Td ({cap}) Tj ET".encode())
+        ap.update({NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Form"),
+                   NameObject("/BBox"): ArrayObject([FloatObject(0), FloatObject(0), FloatObject(w), FloatObject(h)]),
+                   NameObject("/Resources"): DictionaryObject({NameObject("/Font"): DictionaryObject(
+                       {NameObject("/Helv"): helv})})})
+        action = js(
+            'var r = app.alert({cTitle: "Signature", nIcon: 3, nType: 1, cMsg: '
+            '"The touchscreen signature page will open in your browser.\\n\\n'
+            '1. Save this PDF first (Ctrl+S / Save).\\n'
+            '2. On the page, select this PDF, sign, then Validate.\\n'
+            '3. Open the downloaded signed PDF."});'
+            f'if (r == 1) app.launchURL("{SIGN_URL}?who={who}", true);')
+        btn = DictionaryObject({
             NameObject("/Type"): NameObject("/Annot"),
             NameObject("/Subtype"): NameObject("/Widget"),
-            NameObject("/FT"): NameObject("/Sig"),
+            NameObject("/FT"): NameObject("/Btn"),
+            NameObject("/Ff"): NumberObject(65536),          # push button
             NameObject("/T"): TextStringObject(name),
-            NameObject("/TU"): TextStringObject("Signature"),
+            NameObject("/TU"): TextStringObject("Click here to sign"),
             NameObject("/Rect"): ArrayObject([FloatObject(v) for v in rect]),
             NameObject("/F"): NumberObject(4),
+            NameObject("/H"): NameObject("/P"),
+            NameObject("/MK"): DictionaryObject({NameObject("/CA"): TextStringObject(cap)}),
+            NameObject("/DA"): TextStringObject("/Helv 9 Tf 0 g"),
+            NameObject("/AP"): DictionaryObject({NameObject("/N"): writer._add_object(ap)}),
+            NameObject("/A"): action,
             NameObject("/P"): page.indirect_reference,
         })
-        ap = StreamObject()
-        ap.update({NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Form"),
-                   NameObject("/BBox"): ArrayObject([FloatObject(0), FloatObject(0),
-                                                     FloatObject(rect[2] - rect[0]), FloatObject(rect[3] - rect[1])])})
-        sig[NameObject("/AP")] = DictionaryObject({NameObject("/N"): writer._add_object(ap)})
-        ref = writer._add_object(sig)
+        ref = writer._add_object(btn)
         if "/Annots" not in page:
             page[NameObject("/Annots")] = ArrayObject()
         page["/Annots"].append(ref)
         fields.append(ref)
-
-    def js(code):
-        return DictionaryObject({NameObject("/S"): NameObject("/JavaScript"),
-                                 NameObject("/JS"): TextStringObject(code)})
 
     for f in fields:
         fo = f.get_object()
