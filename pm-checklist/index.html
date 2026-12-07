@@ -155,6 +155,21 @@
   const STORE = "pm-checklist-draft-v1";
   const cfg = await (await fetch("form.json")).json();
   const sigImages = {};           // key -> dataURL (trimmed PNG)
+  // Fetch the blank template. It is served as ".bin" (application/octet-stream) because PDF
+  // viewer extensions (e.g. Adobe Acrobat for Chrome/Edge) can replace application/pdf responses
+  // with their own HTML viewer page. Falls back to template.pdf and checks the "%PDF" header.
+  async function fetchTemplate() {
+    for (const name of ["template.bin", "template.pdf"]) {
+      try {
+        const r = await fetch(name + "?v=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) continue;
+        const buf = await r.arrayBuffer();
+        const h = new Uint8Array(buf, 0, Math.min(1024, buf.byteLength));
+        if (String.fromCharCode(...h).includes("%PDF-")) return buf;
+      } catch (_) {}
+    }
+    throw new Error("could not download the blank PDF template (a browser PDF extension may be blocking it).");
+  }
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -292,7 +307,7 @@
   let lastFile = null;
   async function generate() {
     const { PDFDocument, PDFName } = PDFLib;
-    const bytes = await (await fetch("template.pdf", { cache: "no-store" })).arrayBuffer();
+    const bytes = await fetchTemplate();
     const doc = await PDFDocument.load(bytes);
     const form = doc.getForm();
     // pdf-lib does not decode "\057" (escaped "/") inside DA strings: normalise them
