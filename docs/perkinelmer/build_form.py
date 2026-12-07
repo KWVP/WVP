@@ -368,6 +368,9 @@ def build():
     if os.path.isdir(WEB):
         shutil.copy(OUT, os.path.join(WEB, "template.pdf"))
         shutil.copy(OUT, os.path.join(WEB, "template.bin"))   # same bytes, not intercepted by PDF extensions
+        import base64   # also embedded in JS: no binary download needed (network filters)
+        with open(OUT, "rb") as fh, open(os.path.join(WEB, "template.js"), "w") as js_fh:
+            js_fh.write("window.PM_TEMPLATE_B64=\"" + base64.b64encode(fh.read()).decode() + "\";\n")
         cfg = {
             "sections": [{"key": "gen", "title": "GENERAL", "items": GENERAL},
                          {"key": "mech", "title": "MECHANICAL", "items": MECHANICAL},
