@@ -1,0 +1,136 @@
+{
+ "sections": [
+  {
+   "key": "gen",
+   "title": "GENERAL",
+   "items": [
+    "Ask user about performance since last visit.",
+    "Check incoming AC line voltage for proper levels and grounding (value in measurement table).",
+    "Inspect all gas line filters and traps; replace if necessary with customer supplied spares.",
+    "Leak check all fittings from gas source to instrument, if possible.",
+    "Inspect and clean electronic cooling and oven vent fans.",
+    "Inspect and clean interior as needed."
+   ]
+  },
+  {
+   "key": "mech",
+   "title": "MECHANICAL",
+   "items": [
+    "Check firmware version. Upgrade to current levels if necessary.",
+    "Measure all accessible power supply voltages.",
+    "Measure all detector polarizing voltages (values in measurement table).",
+    "Check oven fan motor for noise or binding.",
+    "Check operation of door oven vent.",
+    "Check oven temperature. Calibrate if necessary (values in measurement table).",
+    "Perform routine maintenance on detector/injector. Replace parts as necessary with customer supplied spares.",
+    "Check flows, including split flows if applicable. Calibrate if necessary.",
+    "Check detector gas flows and adjust if necessary (values in measurement table).",
+    "Check autosampler vial sensor for wear and replace if necessary.",
+    "Remove syringe, manually flush. Replace with customer supplied spare if necessary.",
+    "Run instrument diagnostics. Refer to Clarus GC Diagnostics Summary Sheet (PMCLRS004.pdf).",
+    "Run autosampler diagnostics. Refer to Clarus GC Diagnostics Summary Sheet.",
+    "Clean exterior and interior of instrument."
+   ]
+  },
+  {
+   "key": "rev",
+   "title": "REVIEW",
+   "items": [
+    "Review work performed with user.",
+    "Review routine maintenance procedures with user.",
+    "Discuss recommended customer supplied consumables to have on hand."
+   ]
+  }
+ ],
+ "measurements": [
+  {
+   "param": "AC line voltage",
+   "unit": "VAC",
+   "setpoint": "230"
+  },
+  {
+   "param": "Firmware version",
+   "unit": "",
+   "setpoint": ""
+  },
+  {
+   "param": "FID 1 polarizing voltage",
+   "unit": "V",
+   "setpoint": ""
+  },
+  {
+   "param": "FID 2 polarizing voltage",
+   "unit": "V",
+   "setpoint": ""
+  },
+  {
+   "param": "Oven temperature",
+   "unit": "°C",
+   "setpoint": "100"
+  },
+  {
+   "param": "Air 1 (detector)",
+   "unit": "mL/min",
+   "setpoint": "400"
+  },
+  {
+   "param": "H2 1 (detector)",
+   "unit": "mL/min",
+   "setpoint": "40"
+  },
+  {
+   "param": "Split 1",
+   "unit": "mL/min",
+   "setpoint": "10"
+  },
+  {
+   "param": "Carrier 1",
+   "unit": "psig / mL/min",
+   "setpoint": ""
+  },
+  {
+   "param": "Air 2 (detector)",
+   "unit": "mL/min",
+   "setpoint": ""
+  },
+  {
+   "param": "H2 2 (detector)",
+   "unit": "mL/min",
+   "setpoint": ""
+  },
+  {
+   "param": "Split 2",
+   "unit": "mL/min",
+   "setpoint": ""
+  },
+  {
+   "param": "Carrier 2",
+   "unit": "psig / mL/min",
+   "setpoint": ""
+  },
+  {
+   "param": "",
+   "unit": "",
+   "setpoint": ""
+  },
+  {
+   "param": "",
+   "unit": "",
+   "setpoint": ""
+  },
+  {
+   "param": "",
+   "unit": "",
+   "setpoint": ""
+  }
+ ],
+ "dateFields": [
+  "visit_date",
+  "engineer_sign_date",
+  "customer_sign_date"
+ ],
+ "signatures": [
+  "engineer_signature",
+  "customer_signature"
+ ]
+}
