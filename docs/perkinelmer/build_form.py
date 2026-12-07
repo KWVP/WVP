@@ -13,10 +13,10 @@ from pypdf.generic import (DictionaryObject, NameObject, ArrayObject, FloatObjec
                            NumberObject, TextStringObject, StreamObject)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOGO = os.path.join(HERE, "logo.jpg")
+LOGO = os.environ.get("LOGO", os.path.join(HERE, "logo.jpg"))
 TMP = os.path.join(HERE, "_tmp.pdf")
-OUT = os.path.join(HERE, "Clarus_GC_PM_Checklist_fillable.pdf")
-WEB = os.path.join(HERE, "..", "..", "pm-checklist")   # touchscreen web app
+OUT = os.environ.get("OUT", os.path.join(HERE, "Clarus_GC_PM_Checklist_fillable.pdf"))
+WEB = os.environ.get("WEB_DIR", os.path.join(HERE, "..", "..", "pm-checklist"))   # touchscreen web app
 
 W, H = A4
 M = 28                     # margin
