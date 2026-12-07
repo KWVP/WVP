@@ -311,7 +311,7 @@
   }
 
   // ---------- PDF generation ----------
-  const fmtDate = (v) => { if (!v) return ""; const [y, m, d] = v.split("-"); return `${d}/${m}/${y}`; };
+  const fmtDate = (v) => { if (!v) return ""; const [y, m, d] = v.split("-"); return `${d} ${["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][+m - 1]} ${y}`; };   // 07 DEC 2026
   let lastFile = null;
   async function generate() {
     const { PDFDocument, PDFName } = PDFLib;

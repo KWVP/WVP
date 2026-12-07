@@ -110,7 +110,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const params = new URLSearchParams(location.search);
   const wanted = params.get("who");                 // "engineer" | "customer" (from the PDF button)
-  const today = (() => { const d = new Date(); return [d.getDate(), d.getMonth() + 1].map((n) => String(n).padStart(2, "0")).join("/") + "/" + d.getFullYear(); })();
+  const today = (() => { const d = new Date(); return String(d.getDate()).padStart(2, "0") + " " + ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][d.getMonth()] + " " + d.getFullYear(); })();   // 07 DEC 2026
   let pdfBytes = null, fileName = "", available = {}, sigs = {}, lastFile = null, prefill = null;
   // data sent by the PDF button (Acrobat) in the URL "#d=..." part
   try { const h = new URLSearchParams(location.hash.slice(1)).get("d"); if (h) prefill = JSON.parse(h); } catch (_) {}

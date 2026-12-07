@@ -2,7 +2,7 @@
 
 Usage:  python3 build_form.py   ->  Clarus_GC_PM_Checklist_fillable.pdf
 """
-import os
+import json, os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.colors import HexColor, white, black
 from reportlab.pdfgen import canvas
@@ -25,7 +25,7 @@ LIGHT = HexColor("#EAF2FA")
 GREY = HexColor("#5A6470")
 LINE = HexColor("#9AA5B1")
 FIELD_BG = HexColor("#F4F8FC")
-DATE_FMT = "dd/mm/yyyy"
+DATE_FMT = "dd mmm yyyy"   # e.g. 07 DEC 2026 (month shown in capitals)
 # address of the touchscreen signature page opened by the "Click here to sign" buttons.
 # Default: local server started with pm-checklist/start-signing-server.bat on the same PC.
 # Override e.g.:  SIGN_URL=http://192.168.1.50:8765/sign.html python3 build_form.py
@@ -266,7 +266,7 @@ def page2(c):
         label(c, x + 10 + half * 0.58, y + 31, "Date")
         c.rect(x + 10 + half * 0.58, y + 6, half * 0.42 - 15, 22)
         tf(c, f"{key}_sign_date", x + 11 + half * 0.58, y + 7, half * 0.42 - 17, 20,
-           tip=f"{who} date ({DATE_FMT})", size=10)
+           tip=f"{who} date (e.g. 07 DEC 2026)", size=10)
         date_fields.append(f"{key}_sign_date")
         # signature area
         sx, sy, sw, sh = x + 5, y + 42, half - 10, box_h - 57
@@ -314,6 +314,10 @@ def build():
             ' if (!f || f.type == "button" || f.type == "signature") continue;'
             ' var v = f.valueAsString;'
             ' if (v != f.defaultValue) d[n] = v;'
+            # dates: send them as displayed (07 DEC 2026), not as typed
+            f' if (d[n] && {json.dumps(date_fields)}.indexOf(n) >= 0) {{'
+            f'  try {{ var dt = AFParseDateEx(v, "{DATE_FMT}"); if (dt) d[n] = util.printd("{DATE_FMT}", dt).toUpperCase(); }} catch (e) {{}}'
+            ' }'
             '}'
             'var done = [];'
             'if (!this.getField("engineer_signature")) done.push("engineer");'
@@ -347,7 +351,7 @@ def build():
             fo[NameObject("/DA")] = TextStringObject(str(fo["/DA"]).replace("\\057", "/"))
         if fo.get("/T") in date_fields:
             fo[NameObject("/AA")] = DictionaryObject({
-                NameObject("/F"): js(f'AFDate_FormatEx("{DATE_FMT}");'),
+                NameObject("/F"): js(f'AFDate_FormatEx("{DATE_FMT}"); event.value = event.value.toUpperCase();'),
                 NameObject("/K"): js(f'AFDate_KeystrokeEx("{DATE_FMT}");'),
             })
     acro[NameObject("/NeedAppearances")] = __import__("pypdf").generic.BooleanObject(True)
@@ -364,7 +368,7 @@ def build():
         pass
     print("written", OUT)
     # copy template + field config for the touchscreen web app
-    import json, shutil
+    import shutil
     if os.path.isdir(WEB):
         shutil.copy(OUT, os.path.join(WEB, "template.pdf"))
         shutil.copy(OUT, os.path.join(WEB, "template.bin"))   # same bytes, not intercepted by PDF extensions
