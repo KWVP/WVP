@@ -367,6 +367,7 @@ def build():
     import json, shutil
     if os.path.isdir(WEB):
         shutil.copy(OUT, os.path.join(WEB, "template.pdf"))
+        shutil.copy(OUT, os.path.join(WEB, "template.bin"))   # same bytes, not intercepted by PDF extensions
         cfg = {
             "sections": [{"key": "gen", "title": "GENERAL", "items": GENERAL},
                          {"key": "mech", "title": "MECHANICAL", "items": MECHANICAL},
