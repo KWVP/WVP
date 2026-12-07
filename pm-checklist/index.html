@@ -324,7 +324,16 @@
       const w = img.width * s, h = img.height * s;
       page.drawImage(img, { x: r.x + (r.width - w) / 2, y: r.y + 10 + (bh - h) / 2, width: w, height: h });
     }
-    if ($("#flatten").checked) form.flatten(); else form.updateFieldAppearances();
+    { // keep the template check-box drawings, regenerate text with an embedded Helvetica
+      const helv = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+      form.getFields().forEach((f) => { if (f instanceof PDFLib.PDFCheckBox) form.markFieldAsClean(f.ref); });
+      form.updateFieldAppearances(helv);
+      if ($("#flatten").checked) form.flatten({ updateFieldAppearances: false }); else {
+        const af = form.acroForm.dict, N = PDFLib.PDFName.of;
+        af.set(N("NeedAppearances"), PDFLib.PDFBool.False);
+        af.lookup(N("DR"), PDFLib.PDFDict).lookup(N("Font"), PDFLib.PDFDict).set(N("Helvetica"), helv.ref);
+      }
+    }
     const out = await doc.save();
     const g = (n) => ($(`[data-f="${n}"]`).value || "").trim().replace(/[^\w-]+/g, "_");
     const fname = ["PM", g("model"), g("serial_no"), g("service_order"), ($('[data-f="visit_date"]').value || today)]

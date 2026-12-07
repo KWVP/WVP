@@ -303,13 +303,20 @@ def build():
                    NameObject("/BBox"): ArrayObject([FloatObject(0), FloatObject(0), FloatObject(w), FloatObject(h)]),
                    NameObject("/Resources"): DictionaryObject({NameObject("/Font"): DictionaryObject(
                        {NameObject("/Helv"): helv})})})
+        # one click: collect every changed field value and open the signing page with them
+        # (values travel in the URL "#" part: never sent to the web server)
         action = js(
-            'var r = app.alert({cTitle: "Signature", nIcon: 3, nType: 1, cMsg: '
-            '"The touchscreen signature page will open in your browser.\\n\\n'
-            '1. Save this PDF first (Ctrl+S / Save).\\n'
-            '2. On the page, select this PDF, sign, then Validate.\\n'
-            '3. Open the downloaded signed PDF."});'
-            f'if (r == 1) app.launchURL("{SIGN_URL}?who={who}", true);')
+            'var d = {};'
+            'for (var i = 0; i < this.numFields; i++) {'
+            ' var n = this.getNthFieldName(i), f = this.getField(n);'
+            ' if (!f || f.type == "button" || f.type == "signature") continue;'
+            ' var v = f.valueAsString;'
+            ' if (v != f.defaultValue) d[n] = v;'
+            '}'
+            'var done = [];'
+            'if (!this.getField("engineer_signature")) done.push("engineer");'
+            'if (!this.getField("customer_signature")) done.push("customer");'
+            f'app.launchURL("{SIGN_URL}?who={who}&signed=" + done.join(",") + "#d=" + encodeURIComponent(JSON.stringify(d)), true);')
         btn = DictionaryObject({
             NameObject("/Type"): NameObject("/Annot"),
             NameObject("/Subtype"): NameObject("/Widget"),
