@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Clarus GC – PM Visit Checklist</title>
+<style>
+  :root { --blue:#0B5DA7; --light:#EAF2FA; --grey:#5A6470; --line:#C9D2DC; --bg:#F5F7FA; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+         background:var(--bg); color:#1C1C1E; font-size:16px; -webkit-text-size-adjust:100%; }
+  header { background:#fff; border-bottom:3px solid var(--blue); padding:12px 16px; display:flex;
+           align-items:center; gap:14px; position:sticky; top:0; z-index:5; }
+  header img { height:40px; }
+  header h1 { font-size:18px; margin:0; color:var(--blue); line-height:1.2; }
+  header h1 small { display:block; color:var(--grey); font-size:13px; font-weight:600; }
+  main { max-width:900px; margin:0 auto; padding:16px 12px 120px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:16px; overflow:hidden; }
+  section > h2 { margin:0; background:var(--blue); color:#fff; font-size:14px; letter-spacing:.04em; padding:9px 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; padding:14px; }
+  .grid .wide { grid-column:1/-1; }
+  label.f { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--grey); font-weight:600; }
+  input[type=text], input[type=date], textarea {
+    font:inherit; font-size:16px; padding:9px 10px; border:1px solid var(--line); border-radius:7px;
+    background:#fff; color:#1C1C1E; width:100%; }
+  input:focus, textarea:focus { outline:2px solid var(--blue); outline-offset:0; border-color:var(--blue); }
+  textarea { resize:vertical; min-height:80px; }
+  .item { display:flex; align-items:flex-start; gap:12px; padding:10px 14px; border-top:1px solid var(--line); flex-wrap:wrap; }
+  .item:nth-child(odd) { background:#FAFCFE; }
+  .item .chk { display:flex; gap:12px; align-items:flex-start; flex:1 1 320px; cursor:pointer; font-size:15px; }
+  .item .com { flex:1 1 220px; }
+  .item .com input { padding:7px 9px; font-size:15px; }
+  input[type=checkbox] { width:26px; height:26px; flex:0 0 26px; accent-color:var(--blue); margin:0; }
+  .table-wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; min-width:640px; }
+  th { background:var(--light); color:var(--blue); font-size:11px; text-align:left; padding:7px 6px; letter-spacing:.04em; }
+  td { border-top:1px solid var(--line); padding:4px; vertical-align:middle; }
+  td input[type=text] { padding:7px 7px; font-size:15px; }
+  td.c { text-align:center; }
+  td.measured input { border-color:var(--blue); background:#F4F8FC; }
+  .sigs { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; padding:14px; }
+  .sig h3 { margin:0 0 8px; font-size:13px; color:var(--blue); letter-spacing:.03em; }
+  .sigbox { height:130px; border:2px dashed var(--blue); border-radius:10px; background:#FBFDFF;
+            display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative;
+            color:var(--blue); font-weight:600; user-select:none; -webkit-user-select:none; }
+  .sigbox img { max-width:95%; max-height:90%; }
+  .sigbox.done { border-style:solid; border-color:var(--ok); }
+  .sigbox .hint { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:15px; }
+  .sigbox .hint span { font-size:12px; color:var(--grey); font-weight:500; }
+  .sigrow { display:grid; grid-template-columns:1.4fr 1fr; gap:8px; margin-top:8px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line);
+         padding:10px 12px calc(10px + env(safe-area-inset-bottom)); display:flex; gap:10px; justify-content:center;
+         flex-wrap:wrap; z-index:6; box-shadow:0 -4px 14px rgba(0,0,0,.06); }
+  button { font:inherit; font-size:16px; font-weight:600; border-radius:9px; padding:12px 18px; border:1px solid var(--blue);
+           background:#fff; color:var(--blue); cursor:pointer; min-height:48px; }
+  button.primary { background:var(--blue); color:#fff; }
+  button:disabled { opacity:.5; }
+  .opt { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--grey); }
+  .opt input { width:22px; height:22px; }
+  /* signature modal */
+  #pad { position:fixed; inset:0; background:rgba(20,30,45,.55); display:none; z-index:20;
+         align-items:center; justify-content:center; padding:12px; }
+  #pad.open { display:flex; }
+  #pad .card { background:#fff; border-radius:14px; width:min(900px,100%); padding:14px; display:flex; flex-direction:column; gap:10px; }
+  #pad h3 { margin:0; color:var(--blue); font-size:17px; }
+  #pad canvas { width:100%; height:min(50vh,340px); border:2px solid var(--line); border-radius:10px; background:#fff;
+                touch-action:none; display:block; cursor:crosshair; }
+  #pad .line { position:relative; }
+  #pad .line::after { content:""; position:absolute; left:6%; right:6%; bottom:28%; border-bottom:1px solid #D6DCE3; pointer-events:none; }
+  #pad .btns { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+  #toast { position:fixed; left:50%; bottom:96px; transform:translateX(-50%); background:#1C1C1E; color:#fff;
+           padding:10px 16px; border-radius:8px; font-size:14px; display:none; z-index:30; max-width:90vw; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.jpg" alt="">
+  <h1>Clarus GC<small>PM Visit Checklist</small></h1>
+</header>
+
+<main id="app">
+  <section>
+    <h2>INFORMATIONS</h2>
+    <div class="grid">
+      <label class="f">Service Order No.<input type="text" data-f="service_order"></label>
+      <label class="f">Activity Code<input type="text" data-f="activity_code" value="PM"></label>
+      <label class="f">Visit Date<input type="date" data-f="visit_date"></label>
+      <label class="f">Model<input type="text" data-f="model"></label>
+      <label class="f">Serial No.<input type="text" data-f="serial_no"></label>
+      <label class="f">Engineer Name<input type="text" data-f="engineer_name"></label>
+      <label class="f">Work Center<input type="text" data-f="work_center"></label>
+      <label class="f">Unit Location<input type="text" data-f="unit_location"></label>
+      <label class="f wide">Customer Name / Address<textarea data-f="customer_address" rows="3"></textarea></label>
+      <label class="f">Contact Name<input type="text" data-f="contact_name"></label>
+      <label class="f">Phone Number<input type="text" data-f="contact_phone" inputmode="tel"></label>
+      <label class="f">PO Number<input type="text" data-f="po_number"></label>
+    </div>
+  </section>
+
+  <div id="sections"></div>
+
+  <section>
+    <h2>REMARKS / PARTS REPLACED / RECOMMENDATIONS</h2>
+    <div class="grid"><textarea class="wide" data-f="remarks" rows="5"></textarea></div>
+  </section>
+
+  <section>
+    <h2>SIGNATURES</h2>
+    <div class="sigs">
+      <div class="sig" data-key="engineer">
+        <h3>PERKINELMER ENGINEER</h3>
+        <div class="sigbox" role="button" tabindex="0" aria-label="Signature ingénieur"></div>
+        <div class="sigrow">
+          <label class="f">Name<input type="text" data-f="engineer_sign_name"></label>
+          <label class="f">Date<input type="date" data-f="engineer_sign_date"></label>
+        </div>
+      </div>
+      <div class="sig" data-key="customer">
+        <h3>CUSTOMER</h3>
+        <div class="sigbox" role="button" tabindex="0" aria-label="Signature client"></div>
+        <div class="sigrow">
+          <label class="f">Name<input type="text" data-f="customer_sign_name"></label>
+          <label class="f">Date<input type="date" data-f="customer_sign_date"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bar">
+  <label class="opt"><input type="checkbox" id="flatten" checked> PDF verrouillé</label>
+  <button id="reset">Nouveau rapport</button>
+  <button id="share" hidden>Partager</button>
+  <button id="gen" class="primary">Générer le PDF</button>
+</div>
+
+<div id="pad" aria-modal="true" role="dialog">
+  <div class="card">
+    <h3 id="padTitle">Signez dans le cadre</h3>
+    <div class="line"><canvas id="canvas"></canvas></div>
+    <div class="btns">
+      <button id="padClear">Effacer</button>
+      <button id="padCancel">Annuler</button>
+      <button id="padOk" class="primary">Valider la signature</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="pdf-lib.min.js"></script>
+<script>
+(async function () {
+  const STORE = "pm-checklist-draft-v1";
+  const cfg = await (await fetch("form.json")).json();
+  const sigImages = {};           // key -> dataURL (trimmed PNG)
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- build checklist sections + measurement table ----------
+  const host = $("#sections");
+  function checklist(sec) {
+    const el = document.createElement("section");
+    el.innerHTML = `<h2>${sec.title}</h2>` + sec.items.map((t, i) => {
+      const n = `${sec.key}_${String(i + 1).padStart(2, "0")}`;
+      return `<div class="item"><label class="chk"><input type="checkbox" data-f="${n}"><span>${esc(t)}</span></label>
+              <div class="com"><input type="text" data-f="${n}_comment" placeholder="Comment / value"></div></div>`;
+    }).join("");
+    return el;
+  }
+  const meas = document.createElement("section");
+  meas.innerHTML = `<h2>MEASUREMENTS – SETPOINT vs MEASURED</h2><div class="table-wrap"><table>
+    <thead><tr><th style="width:28%">PARAMETER</th><th style="width:14%">UNIT</th><th style="width:13%">SETPOINT</th>
+    <th style="width:13%">MEASURED</th><th style="width:6%">OK</th><th>COMMENT</th></tr></thead><tbody>` +
+    cfg.measurements.map((m, i) => {
+      const n = `m${String(i + 1).padStart(2, "0")}`;
+      return `<tr><td><input type="text" data-f="${n}_param" value="${esc(m.param)}"></td>
+        <td><input type="text" data-f="${n}_unit" value="${esc(m.unit)}"></td>
+        <td><input type="text" data-f="${n}_setpoint" value="${esc(m.setpoint)}" inputmode="decimal"></td>
+        <td class="measured"><input type="text" data-f="${n}_measured" inputmode="decimal"></td>
+        <td class="c"><input type="checkbox" data-f="${n}_ok"></td>
+        <td><input type="text" data-f="${n}_comment"></td></tr>`;
+    }).join("") + `</tbody></table></div>`;
+  host.append(checklist(cfg.sections[0]), checklist(cfg.sections[1]), meas, checklist(cfg.sections[2]));
+
+  // ---------- defaults / draft ----------
+  const today = new Date().toISOString().slice(0, 10);
+  const defaults = {};
+  $$("[data-f]").forEach((el) => (defaults[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value));
+  function applyDefaults() {
+    $$("[data-f]").forEach((el) => {
+      const v = defaults[el.dataset.f];
+      if (el.type === "checkbox") el.checked = v; else el.value = v;
+      if (el.type === "date") el.value = today;
+    });
+    for (const k of Object.keys(sigImages)) delete sigImages[k];
+  }
+  function save() {
+    const data = {};
+    $$("[data-f]").forEach((el) => (data[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value));
+    try { localStorage.setItem(STORE, JSON.stringify({ data, sigs: sigImages })); } catch (e) {}
+  }
+  function load() {
+    applyDefaults();
+    let d; try { d = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+    if (!d) return;
+    $$("[data-f]").forEach((el) => {
+      if (!(el.dataset.f in d.data)) return;
+      if (el.type === "checkbox") el.checked = d.data[el.dataset.f]; else el.value = d.data[el.dataset.f];
+    });
+    Object.assign(sigImages, d.sigs || {});
+  }
+  load();
+  renderSigs();
+  document.addEventListener("input", save);
+  document.addEventListener("change", save);
+  // engineer name -> signature name (if still empty)
+  $('[data-f="engineer_name"]').addEventListener("change", (e) => {
+    const t = $('[data-f="engineer_sign_name"]'); if (!t.value) { t.value = e.target.value; save(); }
+  });
+  $('[data-f="contact_name"]').addEventListener("change", (e) => {
+    const t = $('[data-f="customer_sign_name"]'); if (!t.value) { t.value = e.target.value; save(); }
+  });
+
+  // ---------- signature pad ----------
+  const pad = $("#pad"), canvas = $("#canvas"), ctx = canvas.getContext("2d");
+  let current = null, drawing = false, last = null, strokes = 0, box = null;
+  function sizeCanvas() {
+    const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0a1f44";
+    ctx.clearRect(0, 0, r.width, r.height); strokes = 0; box = null;
+  }
+  function openPad(key) {
+    current = key;
+    $("#padTitle").textContent = key === "engineer" ? "Signature de l'ingénieur" : "Signature du client";
+    pad.classList.add("open"); sizeCanvas();
+  }
+  const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure }; };
+  function grow(p) {
+    box = box ? { x0: Math.min(box.x0, p.x), y0: Math.min(box.y0, p.y), x1: Math.max(box.x1, p.x), y1: Math.max(box.y1, p.y) }
+              : { x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+    drawing = true; last = pos(e); grow(last); strokes++;
+    ctx.beginPath(); ctx.fillStyle = "#0a1f44"; ctx.arc(last.x, last.y, 1.3, 0, Math.PI * 2); ctx.fill();
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drawing) return; e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs) {
+      const p = pos(ev);
+      const w = ev.pointerType === "pen" && ev.pressure > 0 ? 1.2 + ev.pressure * 2.6 : 2.6;
+      ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(last.x, last.y);
+      const mx = (last.x + p.x) / 2, my = (last.y + p.y) / 2;
+      ctx.quadraticCurveTo(last.x, last.y, mx, my); ctx.lineTo(p.x, p.y); ctx.stroke();
+      last = p; grow(p);
+    }
+  });
+  const end = () => { drawing = false; };
+  canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+  $("#padClear").onclick = sizeCanvas;
+  $("#padCancel").onclick = () => pad.classList.remove("open");
+  $("#padOk").onclick = () => {
+    if (!strokes || !box) { toast("Signez d'abord dans le cadre."); return; }
+    const dpr = window.devicePixelRatio || 1, m = 6;
+    const sx = Math.max(0, (box.x0 - m) * dpr), sy = Math.max(0, (box.y0 - m) * dpr);
+    const sw = Math.min(canvas.width - sx, (box.x1 - box.x0 + 2 * m) * dpr);
+    const sh = Math.min(canvas.height - sy, (box.y1 - box.y0 + 2 * m) * dpr);
+    const out = document.createElement("canvas"); out.width = Math.ceil(sw); out.height = Math.ceil(sh);
+    out.getContext("2d").drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+    sigImages[current] = out.toDataURL("image/png");
+    const dateEl = $(`[data-f="${current}_sign_date"]`); if (!dateEl.value) dateEl.value = today;
+    pad.classList.remove("open"); renderSigs(); save();
+  };
+  function renderSigs() {
+    $$(".sig").forEach((s) => {
+      const k = s.dataset.key, b = $(".sigbox", s);
+      if (sigImages[k]) { b.classList.add("done"); b.innerHTML = `<img src="${sigImages[k]}" alt="Signature">`; }
+      else { b.classList.remove("done"); b.innerHTML = `<div class="hint">✍️ Touchez ici pour signer<span>au doigt ou au stylet</span></div>`; }
+      b.onclick = () => openPad(k);
+      b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPad(k); } };
+    });
+  }
+
+  // ---------- PDF generation ----------
+  const fmtDate = (v) => { if (!v) return ""; const [y, m, d] = v.split("-"); return `${d}/${m}/${y}`; };
+  let lastFile = null;
+  async function generate() {
+    const { PDFDocument, PDFName } = PDFLib;
+    const bytes = await (await fetch("template.pdf", { cache: "no-store" })).arrayBuffer();
+    const doc = await PDFDocument.load(bytes);
+    const form = doc.getForm();
+    // pdf-lib does not decode "\057" (escaped "/") inside DA strings: normalise them
+    for (const fld of form.getFields()) {
+      const af = fld.acroField;
+      if (!af.getDefaultAppearance) continue;
+      const fix = (o) => { const da = o.getDefaultAppearance && o.getDefaultAppearance();
+                           if (da && da.includes("\\057")) o.setDefaultAppearance(da.replace(/\\057/g, "/")); };
+      fix(af); af.getWidgets().forEach(fix);
+    }
+    $$("[data-f]").forEach((el) => {
+      const name = el.dataset.f;
+      let f; try { f = form.getField(name); } catch (e) { return; }
+      if (el.type === "checkbox") { el.checked ? f.check() : f.uncheck(); }
+      else { f.setText(el.type === "date" ? fmtDate(el.value) : el.value); try { f.setFontSize(/_comment$/.test(name) ? 8 : 9); } catch (e) {} }
+    });
+    // signatures: draw the handwritten image inside the signature box, drop the empty /Sig field
+    for (const name of cfg.signatures) {
+      const key = name.replace("_signature", "");
+      const field = form.getField(name);
+      const widget = field.acroField.getWidgets()[0];
+      const r = widget.getRectangle();
+      const pageRef = widget.P();
+      const page = doc.getPages().find((p) => p.ref === pageRef) || doc.getPages()[1];
+      form.removeField(field);
+      if (!sigImages[key]) continue;
+      const img = await doc.embedPng(sigImages[key]);
+      const pad = 4, bw = r.width - 2 * pad, bh = r.height - 2 * pad - 8;
+      const s = Math.min(bw / img.width, bh / img.height);
+      const w = img.width * s, h = img.height * s;
+      page.drawImage(img, { x: r.x + (r.width - w) / 2, y: r.y + 10 + (bh - h) / 2, width: w, height: h });
+    }
+    if ($("#flatten").checked) form.flatten(); else form.updateFieldAppearances();
+    const out = await doc.save();
+    const g = (n) => ($(`[data-f="${n}"]`).value || "").trim().replace(/[^\w-]+/g, "_");
+    const fname = ["PM", g("model"), g("serial_no"), g("service_order"), ($('[data-f="visit_date"]').value || today)]
+      .filter(Boolean).join("_") + ".pdf";
+    return new File([out], fname, { type: "application/pdf" });
+  }
+  function download(file) {
+    const url = URL.createObjectURL(file), a = document.createElement("a");
+    a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  $("#gen").onclick = async () => {
+    const btn = $("#gen"); btn.disabled = true; btn.textContent = "Génération…";
+    try {
+      const missing = ["engineer", "customer"].filter((k) => !sigImages[k]);
+      if (missing.length && !confirm("Signature manquante (" + missing.map((k) => k === "engineer" ? "ingénieur" : "client").join(", ") + "). Générer quand même ?")) return;
+      lastFile = await generate();
+      download(lastFile);
+      if (navigator.canShare && navigator.canShare({ files: [lastFile] })) $("#share").hidden = false;
+      toast("PDF généré : " + lastFile.name);
+    } catch (e) { console.error(e); alert("Erreur lors de la génération du PDF : " + e.message); }
+    finally { btn.disabled = false; btn.textContent = "Générer le PDF"; }
+  };
+  $("#share").onclick = async () => {
+    if (!lastFile) return;
+    try { await navigator.share({ files: [lastFile], title: lastFile.name }); } catch (e) {}
+  };
+  $("#reset").onclick = () => {
+    if (!confirm("Effacer toutes les données et commencer un nouveau rapport ?")) return;
+    localStorage.removeItem(STORE); applyDefaults(); renderSigs(); $("#share").hidden = true; window.scrollTo(0, 0);
+  };
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = "none"), 3500); }
+})();
+</script>
+</body>
+</html>

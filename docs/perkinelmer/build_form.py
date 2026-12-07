@@ -10,12 +10,13 @@ from reportlab.platypus import Paragraph
 from reportlab.lib.styles import ParagraphStyle
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import (DictionaryObject, NameObject, ArrayObject, FloatObject,
-                           NumberObject, TextStringObject)
+                           NumberObject, TextStringObject, StreamObject)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO = os.path.join(HERE, "logo.jpg")
 TMP = os.path.join(HERE, "_tmp.pdf")
 OUT = os.path.join(HERE, "Clarus_GC_PM_Checklist_fillable.pdf")
+WEB = os.path.join(HERE, "..", "..", "pm-checklist")   # touchscreen web app
 
 W, H = A4
 M = 28                     # margin
@@ -256,17 +257,16 @@ def page2(c):
         label(c, x + 5, y + box_h - 11, f"{who.upper()} SIGNATURE", size=7.5, color=BLUE, bold=True)
         # name + date
         label(c, x + 5, y + 31, "Name")
-        tf(c, f"{key}_sign_name", x + 5, y + 6, half * 0.58, 22, tip=f"{who} name", border=True)
+        c.setStrokeColor(LINE); c.rect(x + 5, y + 6, half * 0.58, 22)
+        tf(c, f"{key}_sign_name", x + 6, y + 7, half * 0.58 - 2, 20, tip=f"{who} name", size=10)
         label(c, x + 10 + half * 0.58, y + 31, "Date")
-        tf(c, f"{key}_sign_date", x + 10 + half * 0.58, y + 6, half * 0.42 - 15, 22,
-           tip=f"{who} date ({DATE_FMT})", border=True)
+        c.rect(x + 10 + half * 0.58, y + 6, half * 0.42 - 15, 22)
+        tf(c, f"{key}_sign_date", x + 11 + half * 0.58, y + 7, half * 0.42 - 17, 20,
+           tip=f"{who} date ({DATE_FMT})", size=10)
         date_fields.append(f"{key}_sign_date")
         # signature area
         sx, sy, sw, sh = x + 5, y + 42, half - 10, box_h - 57
         c.setStrokeColor(BLUE); c.setDash(3, 2); c.rect(sx, sy, sw, sh); c.setDash()
-        c.setFont("Helvetica-Oblique", 6.5); c.setFillColor(GREY)
-        c.drawRightString(sx + sw - 3, sy + 3, "Click / tap to sign")
-        c.setFillColor(black)
         sig_fields.append((1, f"{key}_signature", (sx, sy, sx + sw, sy + sh)))
 
 
@@ -295,6 +295,11 @@ def build():
             NameObject("/F"): NumberObject(4),
             NameObject("/P"): page.indirect_reference,
         })
+        ap = StreamObject()
+        ap.update({NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Form"),
+                   NameObject("/BBox"): ArrayObject([FloatObject(0), FloatObject(0),
+                                                     FloatObject(rect[2] - rect[0]), FloatObject(rect[3] - rect[1])])})
+        sig[NameObject("/AP")] = DictionaryObject({NameObject("/N"): writer._add_object(ap)})
         ref = writer._add_object(sig)
         if "/Annots" not in page:
             page[NameObject("/Annots")] = ArrayObject()
@@ -307,6 +312,8 @@ def build():
 
     for f in fields:
         fo = f.get_object()
+        if "/DA" in fo:   # re-write DA as a plain string (reportlab escapes "/" as \057)
+            fo[NameObject("/DA")] = TextStringObject(str(fo["/DA"]).replace("\\057", "/"))
         if fo.get("/T") in date_fields:
             fo[NameObject("/AA")] = DictionaryObject({
                 NameObject("/F"): js(f'AFDate_FormatEx("{DATE_FMT}");'),
@@ -318,6 +325,21 @@ def build():
         writer.write(fh)
     os.remove(TMP)
     print("written", OUT)
+    # copy template + field config for the touchscreen web app
+    import json, shutil
+    if os.path.isdir(WEB):
+        shutil.copy(OUT, os.path.join(WEB, "template.pdf"))
+        cfg = {
+            "sections": [{"key": "gen", "title": "GENERAL", "items": GENERAL},
+                         {"key": "mech", "title": "MECHANICAL", "items": MECHANICAL},
+                         {"key": "rev", "title": "REVIEW", "items": REVIEW}],
+            "measurements": [{"param": p or "", "unit": u, "setpoint": sp} for p, u, sp in MEASUREMENTS],
+            "dateFields": date_fields,
+            "signatures": [n for _, n, _ in sig_fields],
+        }
+        with open(os.path.join(WEB, "form.json"), "w", encoding="utf-8") as fh:
+            json.dump(cfg, fh, ensure_ascii=False, indent=1)
+        print("web app assets updated")
 
 
 if __name__ == "__main__":
