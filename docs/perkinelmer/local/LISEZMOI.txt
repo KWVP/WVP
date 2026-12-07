@@ -1,0 +1,32 @@
+SIGNATURE TACTILE DU RAPPORT PM - VERSION LOCALE (sans Internet)
+=================================================================
+
+Contenu
+  Clarus_GC_PM_Checklist.pdf        le rapport a remplir dans Adobe Acrobat Reader
+  demarrer-serveur-signature.bat    demarre la page de signature sur ce PC
+  installer-demarrage-automatique.bat  la demarre automatiquement a chaque ouverture de session
+  autoriser-acces-reseau.bat        (option) acces depuis les tablettes du reseau
+  web\                              la page de signature (ne pas modifier)
+
+Installation (une seule fois)
+  1. Copier ce dossier sur le PC (par ex. C:\PM-Signature). Ne plus le deplacer ensuite.
+  2. Double-cliquer sur "installer-demarrage-automatique.bat".
+     Le serveur tourne alors en arriere-plan, et redemarre tout seul a chaque session Windows.
+
+Utilisation
+  1. Ouvrir Clarus_GC_PM_Checklist.pdf dans Acrobat Reader et le remplir.
+  2. Cliquer sur "Click here to sign".
+     (La premiere fois, Acrobat demande d'autoriser localhost : cocher "Memoriser" puis "Autoriser".)
+  3. Signer l'ingenieur -> Validate, puis le client -> Validate (Cancel = signer plus tard).
+  4. Le PDF signe se telecharge automatiquement (dossier Telechargements).
+
+Adresse utilisee par le bouton : http://localhost:8765/sign.html
+  -> fonctionne quand le PDF est ouvert sur LE MEME PC que le serveur.
+
+Tablettes / autres PC du reseau (option)
+  1. Sur le PC serveur : clic droit sur "autoriser-acces-reseau.bat" > Executer en tant qu'administrateur.
+     L'adresse IPv4 du PC s'affiche (ex. 192.168.1.50).
+  2. Lancer "demarrer-serveur-signature.bat -Lan" (ou "installer-demarrage-automatique.bat -Lan").
+  3. Le PDF doit pointer vers http://<IP-du-PC>:8765/sign.html : demander une version du PDF
+     generee avec cette adresse (variable SIGN_URL du script build_form.py).
+  Conseil : fixer l'adresse IP du PC dans le routeur pour qu'elle ne change pas.

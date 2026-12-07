@@ -26,8 +26,10 @@ GREY = HexColor("#5A6470")
 LINE = HexColor("#9AA5B1")
 FIELD_BG = HexColor("#F4F8FC")
 DATE_FMT = "dd/mm/yyyy"
-# public address of the touchscreen signature page (pm-checklist/sign.html on the website)
-SIGN_URL = "https://whitevalleypartners.com/pm-checklist/sign"
+# address of the touchscreen signature page opened by the "Click here to sign" buttons.
+# Default: local server started with pm-checklist/start-signing-server.bat on the same PC.
+# Override e.g.:  SIGN_URL=http://192.168.1.50:8765/sign.html python3 build_form.py
+SIGN_URL = os.environ.get("SIGN_URL", "http://localhost:8765/sign.html")
 
 item_style = ParagraphStyle("item", fontName="Helvetica", fontSize=8.6, leading=10.4)
 
