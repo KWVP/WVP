@@ -355,6 +355,13 @@ def build():
     with open(OUT, "wb") as fh:
         writer.write(fh)
     os.remove(TMP)
+    try:  # optional: object streams + compression (~50% smaller)
+        import pikepdf
+        with pikepdf.open(OUT, allow_overwriting_input=True) as pk:
+            pk.save(OUT, object_stream_mode=pikepdf.ObjectStreamMode.generate,
+                    compress_streams=True, recompress_flate=True)
+    except ImportError:
+        pass
     print("written", OUT)
     # copy template + field config for the touchscreen web app
     import json, shutil
