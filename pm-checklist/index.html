@@ -150,25 +150,33 @@
 
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
 <script>window.PDFLib || document.write('<script src="pdf-lib.min.js"><\/script>');</script>
+<script src="template.js"></script>
 <script>
 (async function () {
   const STORE = "pm-checklist-draft-v1";
   const cfg = await (await fetch("form.json")).json();
   const sigImages = {};           // key -> dataURL (trimmed PNG)
-  // Fetch the blank template. It is served as ".bin" (application/octet-stream) because PDF
-  // viewer extensions (e.g. Adobe Acrobat for Chrome/Edge) can replace application/pdf responses
-  // with their own HTML viewer page. Falls back to template.pdf and checks the "%PDF" header.
+  // Blank template. First choice: embedded in template.js (base64) so no binary download is needed:
+  // network filters and browser PDF extensions were replacing PDF/binary downloads with an HTML page.
+  // Fallbacks: template.bin / template.pdf, with a "%PDF" header check and a diagnostic message.
   async function fetchTemplate() {
+    const isPdf = (u8) => String.fromCharCode(...u8.subarray(0, Math.min(1024, u8.length))).includes("%PDF-");
+    if (window.PM_TEMPLATE_B64) {
+      const bin = atob(window.PM_TEMPLATE_B64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      if (isPdf(u8)) return u8.buffer;
+    }
+    const seen = [];
     for (const name of ["template.bin", "template.pdf"]) {
       try {
         const r = await fetch(name + "?v=" + Date.now(), { cache: "no-store" });
-        if (!r.ok) continue;
-        const buf = await r.arrayBuffer();
-        const h = new Uint8Array(buf, 0, Math.min(1024, buf.byteLength));
-        if (String.fromCharCode(...h).includes("%PDF-")) return buf;
-      } catch (_) {}
+        const buf = await r.arrayBuffer(), u8 = new Uint8Array(buf);
+        if (r.ok && isPdf(u8)) return buf;
+        const head = new TextDecoder().decode(u8.subarray(0, 300)).replace(/\s+/g, " ").slice(0, 120);
+        seen.push(`${name}: HTTP ${r.status}, ${r.headers.get("content-type") || "?"}, ${buf.byteLength} bytes, starts with "${head}"`);
+      } catch (e) { seen.push(`${name}: ${e.message}`); }
     }
-    throw new Error("could not download the blank PDF template (a browser PDF extension may be blocking it).");
+    throw new Error("could not download the blank PDF template. Details: " + (window.PM_TEMPLATE_B64 ? "" : "template.js not loaded; ") + seen.join(" | "));
   }
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
