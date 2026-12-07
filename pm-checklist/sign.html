@@ -88,16 +88,6 @@
   // Blank template. First choice: embedded in template.js (base64) so no binary download is needed:
   // network filters and browser PDF extensions were replacing PDF/binary downloads with an HTML page.
   // Fallbacks: template.bin / template.pdf, with a "%PDF" header check and a diagnostic message.
-  // remove the browser "sign" link under a signature box and blank the printed hint before drawing the signature
-  function clearSignBox(doc, page, key, r) {
-    const N = PDFLib.PDFName.of, annots = page.node.lookup(N("Annots"), PDFLib.PDFArray);
-    if (annots) for (let i = annots.size() - 1; i >= 0; i--) {
-      const a = annots.lookupMaybe(i, PDFLib.PDFDict), act = a && a.lookupMaybe(N("A"), PDFLib.PDFDict);
-      const uri = act && act.lookup(N("URI"));
-      if (uri && String(uri.decodeText ? uri.decodeText() : uri).includes(`who=${key}`)) annots.remove(i);
-    }
-    page.drawRectangle({ x: r.x + 1, y: r.y + 1, width: r.width - 2, height: r.height - 2, color: PDFLib.rgb(1, 1, 1) });
-  }
   async function fetchTemplate() {
     const isPdf = (u8) => String.fromCharCode(...u8.subarray(0, Math.min(1024, u8.length))).includes("%PDF-");
     if (window.PM_TEMPLATE_B64) {
@@ -177,11 +167,6 @@
     if (b) { sigs[second] = b; render(); }
     await finish();
   }
-  // opened from a browser PDF viewer (Chrome, Edge...): the report must be saved, then selected here
-  if (params.get("from") === "browser" && !prefill) {
-    $("#s1 h2").textContent = "1. Select the PDF you just saved";
-    $("#fname").innerHTML = "In the browser tab with the report, press <b>Ctrl+S</b> (or the download icon) to save it, then choose that file here.";
-  }
   if (prefill && !signedAlready.length) startFromAcrobat().catch((e) => { console.error(e); $("#err").textContent = "Error: " + e.message; });
   else if (prefill) $("#err").textContent = "This PDF already contains a signature: please select the signed PDF file to add the other one.";
 
@@ -227,7 +212,6 @@
       const widget = field.acroField.getWidgets()[0], r = widget.getRectangle(), ref = widget.P();
       const page = doc.getPages().find((p) => p.ref === ref) || doc.getPages()[doc.getPageCount() - 1];
       form.removeField(field);
-      clearSignBox(doc, page, key, r);
       const img = await doc.embedPng(sigs[key]);
       const pad = 4, bw = r.width - 2 * pad, bh = r.height - 2 * pad;
       const s = Math.min(bw / img.width, bh / img.height), w = img.width * s, h = img.height * s;
