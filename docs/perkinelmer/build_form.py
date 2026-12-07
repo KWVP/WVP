@@ -271,11 +271,6 @@ def page2(c):
         # signature area
         sx, sy, sw, sh = x + 5, y + 42, half - 10, box_h - 57
         c.setStrokeColor(BLUE); c.setDash(3, 2); c.rect(sx, sy, sw, sh); c.setDash()
-        # shown by browser PDF viewers (Chrome, Edge...); Acrobat covers it with its sign button
-        c.setFillColor(BLUE); c.setFont("Helvetica-Bold", 9)
-        c.drawCentredString(sx + sw / 2, sy + sh / 2 + 3, "Click here to sign")
-        c.setFont("Helvetica", 7); c.setFillColor(GREY)
-        c.drawCentredString(sx + sw / 2, sy + sh / 2 - 8, "Web browser: first save the PDF (Ctrl+S)")
         sig_fields.append((1, f"{key}_signature", (sx, sy, sx + sw, sy + sh)))
 
 
@@ -300,13 +295,12 @@ def build():
     for page_idx, name, rect in sig_fields:
         page = writer.pages[page_idx]
         who = name.replace("_signature", "")
-        link_rect, rect = rect, (rect[0] + 1.5, rect[1] + 1.5, rect[2] - 1.5, rect[3] - 1.5)  # keep the dashed border
         w, h = rect[2] - rect[0], rect[3] - rect[1]
         # push button: shows "Click here to sign", opens the touchscreen signature page
         cap = "Click here to sign"
         tw = len(cap) * 9 * 0.5
         ap = StreamObject()
-        ap.set_data(f"1 g 0 0 {w:.1f} {h:.1f} re f BT /Helv 9 Tf 0.043 0.365 0.655 rg {(w - tw) / 2:.1f} {h / 2 - 3:.1f} Td ({cap}) Tj ET".encode())
+        ap.set_data(f"BT /Helv 9 Tf 0.043 0.365 0.655 rg {(w - tw) / 2:.1f} {h / 2 - 3:.1f} Td ({cap}) Tj ET".encode())
         ap.update({NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Form"),
                    NameObject("/BBox"): ArrayObject([FloatObject(0), FloatObject(0), FloatObject(w), FloatObject(h)]),
                    NameObject("/Resources"): DictionaryObject({NameObject("/Font"): DictionaryObject(
@@ -333,10 +327,9 @@ def build():
             NameObject("/T"): TextStringObject(name),
             NameObject("/TU"): TextStringObject("Click here to sign"),
             NameObject("/Rect"): ArrayObject([FloatObject(v) for v in rect]),
-            NameObject("/F"): NumberObject(4 | 2),                 # print + hidden (Acrobat shows it)
+            NameObject("/F"): NumberObject(4),
             NameObject("/H"): NameObject("/P"),
-            NameObject("/MK"): DictionaryObject({NameObject("/CA"): TextStringObject(cap),
-                                                 NameObject("/BG"): ArrayObject([FloatObject(1)])}),
+            NameObject("/MK"): DictionaryObject({NameObject("/CA"): TextStringObject(cap)}),
             NameObject("/DA"): TextStringObject("/Helv 9 Tf 0 g"),
             NameObject("/AP"): DictionaryObject({NameObject("/N"): writer._add_object(ap)}),
             NameObject("/A"): action,
@@ -347,32 +340,6 @@ def build():
             page[NameObject("/Annots")] = ArrayObject()
         page["/Annots"].append(ref)
         fields.append(ref)
-
-        # Browser PDF viewers (Chrome, Edge, Firefox...) do not run app.launchURL. Over the button, a plain
-        # link opens the signing page, which then asks for the saved PDF. The button is stored hidden and
-        # only Acrobat shows it (document JavaScript below), so browsers get the link.
-        link = DictionaryObject({
-            NameObject("/Type"): NameObject("/Annot"), NameObject("/Subtype"): NameObject("/Link"),
-            NameObject("/Rect"): ArrayObject([FloatObject(v) for v in link_rect]),
-            NameObject("/Border"): ArrayObject([NumberObject(0)] * 3),
-            NameObject("/A"): DictionaryObject({NameObject("/S"): NameObject("/URI"),
-                                                NameObject("/URI"): TextStringObject(f"{SIGN_URL}?who={who}&from=browser")}),
-            NameObject("/P"): page.indirect_reference,
-        })
-        # after the button: browsers give the click to the topmost annotation (the link, as the button
-        # is hidden there); Acrobat always puts form fields above links, so its button gets the click.
-        page["/Annots"].append(writer._add_object(link))
-
-    # Acrobat / Adobe Reader shows its one-click sign buttons when the document opens; the file is
-    # always saved with them hidden, so viewers without Acrobat JavaScript keep the links underneath.
-    toggle = ('function pmSign(show){if(!/^(Reader|Exchange)/.test(app.viewerType))return;'
-              'var n=["engineer_signature","customer_signature"];for(var i=0;i<n.length;i++){var f=this.getField(n[i]);'
-              'if(f)f.display=show?display.visible:display.hidden;}}')
-    writer.add_js(toggle + "pmSign.call(this,true);")
-    writer._root_object[NameObject("/AA")] = DictionaryObject({
-        NameObject("/WS"): js(toggle + "pmSign.call(this,false);"),
-        NameObject("/DS"): js(toggle + "pmSign.call(this,true);"),
-    })
 
     for f in fields:
         fo = f.get_object()
