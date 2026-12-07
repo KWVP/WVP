@@ -29,7 +29,7 @@ DATE_FMT = "dd/mm/yyyy"
 # address of the touchscreen signature page opened by the "Click here to sign" buttons.
 # Default: local server started with pm-checklist/start-signing-server.bat on the same PC.
 # Override e.g.:  SIGN_URL=http://192.168.1.50:8765/sign.html python3 build_form.py
-SIGN_URL = os.environ.get("SIGN_URL", "http://localhost:8765/sign.html")
+SIGN_URL = os.environ.get("SIGN_URL", "https://www.whitevalleypartners.com/pm-checklist/sign")
 
 item_style = ParagraphStyle("item", fontName="Helvetica", fontSize=8.6, leading=10.4)
 
