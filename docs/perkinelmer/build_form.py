@@ -142,7 +142,7 @@ REVIEW = [
 # (parameter, unit, default setpoint) ; parameter None = free row with editable name
 MEASUREMENTS = [
     ("AC line voltage", "VAC", "230"),
-    ("Firmware version", "–", ""),
+    ("Firmware version", "", ""),
     ("FID 1 polarizing voltage", "V", ""),
     ("FID 2 polarizing voltage", "V", ""),
     ("Oven temperature", "°C", "100"),
@@ -219,19 +219,12 @@ def page2(c):
             fx, fy, fw, fh = x + 2, y + 2, w - 4, rh - 4
             n = f"m{r:02d}"
             if ci == 0:
-                if param:
-                    c.setFont("Helvetica", 8.6); c.drawString(x + 5, y + 5.2, param)
-                else:
-                    tf(c, f"{n}_param", fx, fy, fw, fh, tip="Parameter", size=8.5)
+                tf(c, f"{n}_param", fx, fy, fw, fh, tip="Parameter", value=param or "", size=8.5)
             elif ci == 1:
-                if param:
-                    c.setFont("Helvetica", 8); c.setFillColor(GREY); c.drawString(x + 5, y + 5.2, unit)
-                    c.setFillColor(black)
-                else:
-                    tf(c, f"{n}_unit", fx, fy, fw, fh, tip="Unit", size=8.5)
+                tf(c, f"{n}_unit", fx, fy, fw, fh, tip="Unit", value=unit, size=8)
             elif ci == 2:
                 tf(c, f"{n}_setpoint", fx, fy, fw, fh, tip=f"{param or 'Row'} setpoint", value=sp,
-                   size=9, align=1)
+                   size=9)
             elif ci == 3:
                 tf(c, f"{n}_measured", fx, fy, fw, fh, tip=f"{param or 'Row'} measured", size=9)
             elif ci == 4:
