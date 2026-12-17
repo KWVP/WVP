@@ -100,16 +100,23 @@ def checklist(c, y, prefix, title, items):
     c.setFillColor(black)
     text_w = W - 2 * M - 26 - 206
     for i, txt in enumerate(items, 1):
+        txt, subs = txt if isinstance(txt, tuple) else (txt, [])
         p = Paragraph(txt, item_style)
         _, ph = p.wrap(text_w, 200)
-        rh = max(ph + 7, 19)
+        sub_h = 15 if subs else 0
+        rh = max(ph + 7, 19) + sub_h
         y -= rh
         c.setStrokeColor(LINE); c.setLineWidth(0.5)
         if i % 2 == 0:
             c.setFillColor(LIGHT); c.rect(M, y, W - 2 * M, rh, stroke=0, fill=1); c.setFillColor(black)
         c.line(M, y, W - M, y)
         cb(c, f"{prefix}_{i:02d}", M + 7, y + rh / 2 - 6, size=12, tip=txt)
-        p.drawOn(c, M + 26, y + (rh - ph) / 2)
+        p.drawOn(c, M + 26, y + sub_h + (rh - sub_h - ph) / 2)
+        sx = M + 26
+        for key, lab in subs:   # sub-options, e.g. "[ ] Transfer line replaced"
+            cb(c, f"{prefix}_{i:02d}_{key}", sx, y + 4, size=9, tip=lab)
+            label(c, sx + 13, y + 6, lab, size=8, color=black)
+            sx += 13 + c.stringWidth(lab, "Helvetica", 8) + 18
         tf(c, f"{prefix}_{i:02d}_comment", W - M - 202, y + 2.5, 200, rh - 5, tip="Comment",
            multiline=rh > 22, size=8)
     c.setStrokeColor(LINE); c.rect(M, y, W - 2 * M, 0)
@@ -148,20 +155,17 @@ CLARUS_REVIEW = [
 CLARUS_MEASUREMENTS = [
     ("AC line voltage", "VAC", "230", "± 10 %"),
     ("Firmware version", "", ""),
-    ("FID 1 polarizing voltage", "V", ""),
-    ("FID 2 polarizing voltage", "V", ""),
-    ("Oven temperature", "°C", "100"),
-    ("Air 1 (detector)", "mL/min", "400"),
-    ("H2 1 (detector)", "mL/min", "40"),
-    ("Split 1", "mL/min", "10"),
-    ("Carrier 1", "psig / mL/min", ""),
-    ("Air 2 (detector)", "mL/min", ""),
-    ("H2 2 (detector)", "mL/min", ""),
-    ("Split 2", "mL/min", ""),
-    ("Carrier 2", "psig / mL/min", ""),
-    (None, "", ""),
-    (None, "", ""),
-    (None, "", ""),
+    ("FID 1 polarizing voltage", "V", "-200", "± 10 %"),
+    ("FID 2 polarizing voltage", "V", "-200", "± 10 %"),
+    ("Oven temperature", "°C", "100", "± 4 °C"),
+    ("Air 1 (detector)", "mL/min", "400", "± 10 %"),
+    ("H2 1 (detector)", "mL/min", "40", "± 10 %"),
+    ("Split 1", "mL/min", "10", "± 10 %"),
+    ("Carrier 1", "psig / mL/min", "", "± 10 %"),
+    ("Air 2 (detector)", "mL/min", "400", "± 10 %"),
+    ("H2 2 (detector)", "mL/min", "40", "± 10 %"),
+    ("Split 2", "mL/min", "10", "± 10 %"),
+    ("Carrier 2", "psig / mL/min", "", "± 10 %"),
 ]
 
 
@@ -180,25 +184,21 @@ TM_MECHANICAL = [
     "Check firmware version. Upgrade to current levels if necessary.",
     "Run instrument self-test / diagnostics. Review and clear the error log.",
     "Check thermostatting oven temperature. Calibrate if necessary (values in measurement table).",
-    "Check sample needle (head) temperature (values in measurement table).",
-    "Check transfer line temperature, heater, sensor and insulation (values in measurement table).",
+    "Check transfer line insulation.",
     "Replace needle seal O-rings, upper and lower seal assemblies (O-ring B0198110, removal tool B0147449). "
     "Replace needle seal assembly (B0500833) if worn.",
     "Inspect sampling needle for bends, burrs, blockage or contamination. Clean or replace as necessary.",
-    "Inspect fused-silica transfer line: trim ends, replace ferrules (graphite/Vespel 09920104 / 09920105) "
-    "and check the connection at the GC inlet.",
+    # (text, [(field suffix, label), ...]): sub-checkboxes under the item
+    ("Inspect fused-silica transfer line: trim ends, replace ferrules (graphite/Vespel 09920104 / 09920105) "
+     "and check the connection at the GC inlet.",
+     [("tl_replaced", "Transfer line replaced"), ("ferrules_replaced", "Ferrules replaced")]),
     "Check carrier (column head) pressure and vial pressurization pressure. Adjust if necessary.",
-    "Perform carrier gas and sample head leak tests (pressure decay). Replace seals if test fails.",
+    "Perform carrier gas and sample head leak tests.",
     "Check vial tray / magazine transport, alignment and vial sensor; replace sensor if worn.",
-    "Check oven carousel rotation, vial lift (elevator) and vial ejection.",
-    "Check method timings (thermostat, pressurize, inject, withdraw) against customer method.",
+    "Check oven carousel rotation, vial lift (elevator) and vial unloading.",
     "Check remote start / ready communication with the GC.",
     "HS Trap only: check trap temperatures and dry purge; replace adsorbent trap if necessary.",
 ]
-TM_EXTRA = [("perf", "PERFORMANCE CHECK", [
-    "Run a blank vial and check for carryover / ghost peaks.",
-    "Run check standard (min. 5 vials) and record area repeatability (RSD in measurement table).",
-])]
 TM_REVIEW = [
     "Review work performed with user.",
     "Review routine maintenance procedures with user (needle seal O-rings, vials, septa, caps).",
@@ -207,19 +207,7 @@ TM_REVIEW = [
 TM_MEASUREMENTS = [
     ("AC line voltage", "VAC", "230", "± 10 %"),
     ("Firmware version", "", ""),
-    ("Oven (thermostat) temperature", "°C", "80"),
-    ("Needle temperature", "°C", "90"),
-    ("Transfer line temperature", "°C", "100"),
-    ("Carrier / column head pressure", "psig", ""),
-    ("Vial pressurization pressure", "psig", ""),
-    ("Thermostatting time", "min", ""),
-    ("Pressurize time", "min", ""),
-    ("Inject time", "min", ""),
-    ("Withdraw time", "min", ""),
-    ("Trap low / high temp. (HS Trap)", "°C", ""),
-    ("Area repeatability (RSD)", "%", ""),
-    (None, "", ""),
-    (None, "", ""),
+    ("Oven (thermostat) temperature", "°C", "80", "± 4 °C"),
 ]
 
 INSTRUMENTS = {
@@ -234,7 +222,7 @@ INSTRUMENTS = {
         footer="PerkinElmer – TurboMatrix Headspace Preventive Maintenance – fillable form",
         out="TurboMatrix_HS_PM_Checklist_fillable.pdf", web_sub="turbomatrix",
         general=TM_GENERAL, mech_title="MECHANICAL – HEADSPACE SAMPLER", mechanical=TM_MECHANICAL,
-        extra=TM_EXTRA, review=TM_REVIEW, measurements=TM_MEASUREMENTS, remarks_h=60),
+        review=TM_REVIEW, measurements=TM_MEASUREMENTS),
 }
 
 
@@ -469,7 +457,9 @@ def build(inst):
             js_fh.write("window.PM_TEMPLATE_B64=\"" + base64.b64encode(fh.read()).decode() + "\";\n")
         cfg = {
             "sections": [{"key": "gen", "title": "GENERAL", "items": CFG["general"]},
-                         {"key": "mech", "title": CFG["mech_title"], "items": CFG["mechanical"]}]
+                         {"key": "mech", "title": CFG["mech_title"], "items": [
+                             {"text": t[0], "subs": [{"key": k, "label": l} for k, l in t[1]]}
+                             if isinstance(t, tuple) else t for t in CFG["mechanical"]]}]
                         + [{"key": k, "title": t, "items": it} for k, t, it in CFG.get("extra", [])]
                         + [{"key": "rev", "title": "REVIEW", "items": CFG["review"]}],
             "measurements": [{"param": m[0] or "", "unit": m[1], "setpoint": m[2], "tol": m[3] if len(m) > 3 else ""}

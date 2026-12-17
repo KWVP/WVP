@@ -19,26 +19,28 @@
     "Check firmware version. Upgrade to current levels if necessary.",
     "Run instrument self-test / diagnostics. Review and clear the error log.",
     "Check thermostatting oven temperature. Calibrate if necessary (values in measurement table).",
-    "Check sample needle (head) temperature (values in measurement table).",
-    "Check transfer line temperature, heater, sensor and insulation (values in measurement table).",
+    "Check transfer line insulation.",
     "Replace needle seal O-rings, upper and lower seal assemblies (O-ring B0198110, removal tool B0147449). Replace needle seal assembly (B0500833) if worn.",
     "Inspect sampling needle for bends, burrs, blockage or contamination. Clean or replace as necessary.",
-    "Inspect fused-silica transfer line: trim ends, replace ferrules (graphite/Vespel 09920104 / 09920105) and check the connection at the GC inlet.",
+    {
+     "text": "Inspect fused-silica transfer line: trim ends, replace ferrules (graphite/Vespel 09920104 / 09920105) and check the connection at the GC inlet.",
+     "subs": [
+      {
+       "key": "tl_replaced",
+       "label": "Transfer line replaced"
+      },
+      {
+       "key": "ferrules_replaced",
+       "label": "Ferrules replaced"
+      }
+     ]
+    },
     "Check carrier (column head) pressure and vial pressurization pressure. Adjust if necessary.",
-    "Perform carrier gas and sample head leak tests (pressure decay). Replace seals if test fails.",
+    "Perform carrier gas and sample head leak tests.",
     "Check vial tray / magazine transport, alignment and vial sensor; replace sensor if worn.",
-    "Check oven carousel rotation, vial lift (elevator) and vial ejection.",
-    "Check method timings (thermostat, pressurize, inject, withdraw) against customer method.",
+    "Check oven carousel rotation, vial lift (elevator) and vial unloading.",
     "Check remote start / ready communication with the GC.",
     "HS Trap only: check trap temperatures and dry purge; replace adsorbent trap if necessary."
-   ]
-  },
-  {
-   "key": "perf",
-   "title": "PERFORMANCE CHECK",
-   "items": [
-    "Run a blank vial and check for carryover / ghost peaks.",
-    "Run check standard (min. 5 vials) and record area repeatability (RSD in measurement table)."
    ]
   },
   {
@@ -68,79 +70,7 @@
    "param": "Oven (thermostat) temperature",
    "unit": "°C",
    "setpoint": "80",
-   "tol": ""
-  },
-  {
-   "param": "Needle temperature",
-   "unit": "°C",
-   "setpoint": "90",
-   "tol": ""
-  },
-  {
-   "param": "Transfer line temperature",
-   "unit": "°C",
-   "setpoint": "100",
-   "tol": ""
-  },
-  {
-   "param": "Carrier / column head pressure",
-   "unit": "psig",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "Vial pressurization pressure",
-   "unit": "psig",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "Thermostatting time",
-   "unit": "min",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "Pressurize time",
-   "unit": "min",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "Inject time",
-   "unit": "min",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "Withdraw time",
-   "unit": "min",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "Trap low / high temp. (HS Trap)",
-   "unit": "°C",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "Area repeatability (RSD)",
-   "unit": "%",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "",
-   "unit": "",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "",
-   "unit": "",
-   "setpoint": "",
-   "tol": ""
+   "tol": "± 4 °C"
   }
  ],
  "dateFields": [

@@ -57,86 +57,68 @@
   {
    "param": "FID 1 polarizing voltage",
    "unit": "V",
-   "setpoint": "",
-   "tol": ""
+   "setpoint": "-200",
+   "tol": "± 10 %"
   },
   {
    "param": "FID 2 polarizing voltage",
    "unit": "V",
-   "setpoint": "",
-   "tol": ""
+   "setpoint": "-200",
+   "tol": "± 10 %"
   },
   {
    "param": "Oven temperature",
    "unit": "°C",
    "setpoint": "100",
-   "tol": ""
+   "tol": "± 4 °C"
   },
   {
    "param": "Air 1 (detector)",
    "unit": "mL/min",
    "setpoint": "400",
-   "tol": ""
+   "tol": "± 10 %"
   },
   {
    "param": "H2 1 (detector)",
    "unit": "mL/min",
    "setpoint": "40",
-   "tol": ""
+   "tol": "± 10 %"
   },
   {
    "param": "Split 1",
    "unit": "mL/min",
    "setpoint": "10",
-   "tol": ""
+   "tol": "± 10 %"
   },
   {
    "param": "Carrier 1",
    "unit": "psig / mL/min",
    "setpoint": "",
-   "tol": ""
+   "tol": "± 10 %"
   },
   {
    "param": "Air 2 (detector)",
    "unit": "mL/min",
-   "setpoint": "",
-   "tol": ""
+   "setpoint": "400",
+   "tol": "± 10 %"
   },
   {
    "param": "H2 2 (detector)",
    "unit": "mL/min",
-   "setpoint": "",
-   "tol": ""
+   "setpoint": "40",
+   "tol": "± 10 %"
   },
   {
    "param": "Split 2",
    "unit": "mL/min",
-   "setpoint": "",
-   "tol": ""
+   "setpoint": "10",
+   "tol": "± 10 %"
   },
   {
    "param": "Carrier 2",
    "unit": "psig / mL/min",
    "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "",
-   "unit": "",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "",
-   "unit": "",
-   "setpoint": "",
-   "tol": ""
-  },
-  {
-   "param": "",
-   "unit": "",
-   "setpoint": "",
-   "tol": ""
+   "tol": "± 10 %"
   }
  ],
  "dateFields": [
