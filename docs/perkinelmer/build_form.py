@@ -210,7 +210,7 @@ TM_REVIEW = [
 TM_MEASUREMENTS = [
     ("AC line voltage", "VAC", "230", "± 10 %"),
     ("Firmware version", "", ""),
-    ("Oven (thermostat) temperature", "°C", "80"),
+    ("Oven (thermostat) temperature", "°C", "80", "± 4 °C"),
 ]
 
 INSTRUMENTS = {

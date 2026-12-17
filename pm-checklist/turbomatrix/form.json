@@ -70,7 +70,7 @@
    "param": "Oven (thermostat) temperature",
    "unit": "°C",
    "setpoint": "80",
-   "tol": ""
+   "tol": "± 4 °C"
   }
  ],
  "dateFields": [
