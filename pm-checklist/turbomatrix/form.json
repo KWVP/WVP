@@ -1,0 +1,140 @@
+{
+ "sections": [
+  {
+   "key": "gen",
+   "title": "GENERAL",
+   "items": [
+    "Ask user about performance since last visit (repeatability, carryover, ghost peaks, pressure errors).",
+    "Check incoming AC line voltage for proper levels and grounding (value in measurement table).",
+    "Inspect carrier gas supply line, filters and traps; replace if necessary with customer supplied spares.",
+    "Leak check all fittings from gas source to headspace sampler, if possible.",
+    "Inspect and clean electronic cooling fans and oven vents.",
+    "Inspect and clean interior and exterior as needed."
+   ]
+  },
+  {
+   "key": "mech",
+   "title": "MECHANICAL – HEADSPACE SAMPLER",
+   "items": [
+    "Check firmware version. Upgrade to current levels if necessary.",
+    "Run instrument self-test / diagnostics. Review and clear the error log.",
+    "Check thermostatting oven temperature. Calibrate if necessary (values in measurement table).",
+    "Check sample needle (head) temperature (values in measurement table).",
+    "Check transfer line temperature, heater, sensor and insulation (values in measurement table).",
+    "Replace needle seal O-rings, upper and lower seal assemblies (O-ring B0198110, removal tool B0147449). Replace needle seal assembly (B0500833) if worn.",
+    "Inspect sampling needle for bends, burrs, blockage or contamination. Clean or replace as necessary.",
+    "Inspect fused-silica transfer line: trim ends, replace ferrules (graphite/Vespel 09920104 / 09920105) and check the connection at the GC inlet.",
+    "Check carrier (column head) pressure and vial pressurization pressure. Adjust if necessary.",
+    "Perform carrier gas and sample head leak tests (pressure decay). Replace seals if test fails.",
+    "Check vial tray / magazine transport, alignment and vial sensor; replace sensor if worn.",
+    "Check oven carousel rotation, vial lift (elevator) and vial ejection.",
+    "Check method timings (thermostat, pressurize, inject, withdraw) against customer method.",
+    "Check remote start / ready communication with the GC.",
+    "HS Trap only: check trap temperatures and dry purge; replace adsorbent trap if necessary."
+   ]
+  },
+  {
+   "key": "perf",
+   "title": "PERFORMANCE CHECK",
+   "items": [
+    "Run a blank vial and check for carryover / ghost peaks.",
+    "Run check standard (min. 5 vials) and record area repeatability (RSD in measurement table)."
+   ]
+  },
+  {
+   "key": "rev",
+   "title": "REVIEW",
+   "items": [
+    "Review work performed with user.",
+    "Review routine maintenance procedures with user (needle seal O-rings, vials, septa, caps).",
+    "Discuss recommended customer supplied consumables to have on hand."
+   ]
+  }
+ ],
+ "measurements": [
+  {
+   "param": "AC line voltage",
+   "unit": "VAC",
+   "setpoint": "230"
+  },
+  {
+   "param": "Firmware version",
+   "unit": "",
+   "setpoint": ""
+  },
+  {
+   "param": "Oven (thermostat) temperature",
+   "unit": "°C",
+   "setpoint": "80"
+  },
+  {
+   "param": "Needle temperature",
+   "unit": "°C",
+   "setpoint": "90"
+  },
+  {
+   "param": "Transfer line temperature",
+   "unit": "°C",
+   "setpoint": "100"
+  },
+  {
+   "param": "Carrier / column head pressure",
+   "unit": "psig",
+   "setpoint": ""
+  },
+  {
+   "param": "Vial pressurization pressure",
+   "unit": "psig",
+   "setpoint": ""
+  },
+  {
+   "param": "Thermostatting time",
+   "unit": "min",
+   "setpoint": ""
+  },
+  {
+   "param": "Pressurize time",
+   "unit": "min",
+   "setpoint": ""
+  },
+  {
+   "param": "Inject time",
+   "unit": "min",
+   "setpoint": ""
+  },
+  {
+   "param": "Withdraw time",
+   "unit": "min",
+   "setpoint": ""
+  },
+  {
+   "param": "Trap low / high temp. (HS Trap)",
+   "unit": "°C",
+   "setpoint": ""
+  },
+  {
+   "param": "Area repeatability (RSD)",
+   "unit": "%",
+   "setpoint": ""
+  },
+  {
+   "param": "",
+   "unit": "",
+   "setpoint": ""
+  },
+  {
+   "param": "",
+   "unit": "",
+   "setpoint": ""
+  }
+ ],
+ "dateFields": [
+  "visit_date",
+  "engineer_sign_date",
+  "customer_sign_date"
+ ],
+ "signatures": [
+  "engineer_signature",
+  "customer_signature"
+ ]
+}

@@ -28,8 +28,7 @@
     "Check autosampler vial sensor for wear and replace if necessary.",
     "Remove syringe, manually flush. Replace with customer supplied spare if necessary.",
     "Run instrument diagnostics. Refer to Clarus GC Diagnostics Summary Sheet (PMCLRS004.pdf).",
-    "Run autosampler diagnostics. Refer to Clarus GC Diagnostics Summary Sheet.",
-    "Clean exterior and interior of instrument."
+    "Run autosampler diagnostics. Refer to Clarus GC Diagnostics Summary Sheet."
    ]
   },
   {

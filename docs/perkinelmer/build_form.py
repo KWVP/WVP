@@ -1,6 +1,8 @@
-"""Generate the fillable Clarus GC PM Visit Checklist (AcroForm PDF).
+"""Generate the fillable PM Visit Checklists (AcroForm PDF).
 
-Usage:  python3 build_form.py   ->  Clarus_GC_PM_Checklist_fillable.pdf
+Usage:  python3 build_form.py               ->  Clarus_GC_PM_Checklist_fillable.pdf  (web: pm-checklist/)
+        python3 build_form.py turbomatrix   ->  TurboMatrix_HS_PM_Checklist_fillable.pdf (web: pm-checklist/turbomatrix/)
+        python3 build_form.py all           ->  both
 """
 import json, os
 from reportlab.lib.pagesizes import A4
@@ -15,8 +17,7 @@ from pypdf.generic import (DictionaryObject, NameObject, ArrayObject, FloatObjec
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO = os.environ.get("LOGO", os.path.join(HERE, "logo.jpg"))
 TMP = os.path.join(HERE, "_tmp.pdf")
-OUT = os.environ.get("OUT", os.path.join(HERE, "Clarus_GC_PM_Checklist_fillable.pdf"))
-WEB = os.environ.get("WEB_DIR", os.path.join(HERE, "..", "..", "pm-checklist"))   # touchscreen web app
+WEB_ROOT = os.path.join(HERE, "..", "..", "pm-checklist")   # touchscreen web app
 
 W, H = A4
 M = 28                     # margin
@@ -29,7 +30,7 @@ DATE_FMT = "dd mmm yyyy"   # e.g. 07 DEC 2026 (month shown in capitals)
 # address of the touchscreen signature page opened by the "Click here to sign" buttons.
 # Default: local server started with pm-checklist/start-signing-server.bat on the same PC.
 # Override e.g.:  SIGN_URL=http://192.168.1.50:8765/sign.html python3 build_form.py
-SIGN_URL = os.environ.get("SIGN_URL", "https://www.whitevalleypartners.com/pm-checklist/sign")
+SITE = os.environ.get("SITE", "https://www.whitevalleypartners.com/pm-checklist")
 
 item_style = ParagraphStyle("item", fontName="Helvetica", fontSize=8.6, leading=10.4)
 
@@ -79,14 +80,14 @@ def section_bar(c, y, title, x=M, w=None):
 def header(c, page_no, n_pages):
     c.drawImage(LOGO, M, H - M - 46, width=94, height=46, preserveAspectRatio=True, mask="auto")
     c.setFont("Helvetica-Bold", 17); c.setFillColor(BLUE)
-    c.drawRightString(W - M, H - M - 18, "CLARUS GC")
+    c.drawRightString(W - M, H - M - 18, CFG["header"])
     c.setFont("Helvetica-Bold", 12); c.setFillColor(GREY)
     c.drawRightString(W - M, H - M - 34, "PM VISIT CHECKLIST")
     c.setStrokeColor(BLUE); c.setLineWidth(1.4)
     c.line(M, H - M - 52, W - M, H - M - 52)
     c.setFont("Helvetica", 7); c.setFillColor(GREY)
     c.drawRightString(W - M, 16, f"Page {page_no} / {n_pages}")
-    c.drawString(M, 16, "PerkinElmer – Clarus GC Preventive Maintenance – fillable form")
+    c.drawString(M, 16, CFG["footer"])
     c.setFillColor(black)
 
 
@@ -115,7 +116,7 @@ def checklist(c, y, prefix, title, items):
     return y
 
 
-GENERAL = [
+CLARUS_GENERAL = [
     "Ask user about performance since last visit.",
     "Check incoming AC line voltage for proper levels and grounding (value in measurement table).",
     "Inspect all gas line filters and traps; replace if necessary with customer supplied spares.",
@@ -123,7 +124,7 @@ GENERAL = [
     "Inspect and clean electronic cooling and oven vent fans.",
     "Inspect and clean interior as needed.",
 ]
-MECHANICAL = [
+CLARUS_MECHANICAL = [
     "Check firmware version. Upgrade to current levels if necessary.",
     "Measure all accessible power supply voltages.",
     "Measure all detector polarizing voltages (values in measurement table).",
@@ -137,15 +138,14 @@ MECHANICAL = [
     "Remove syringe, manually flush. Replace with customer supplied spare if necessary.",
     "Run instrument diagnostics. Refer to Clarus GC Diagnostics Summary Sheet (PMCLRS004.pdf).",
     "Run autosampler diagnostics. Refer to Clarus GC Diagnostics Summary Sheet.",
-    "Clean exterior and interior of instrument.",
 ]
-REVIEW = [
+CLARUS_REVIEW = [
     "Review work performed with user.",
     "Review routine maintenance procedures with user.",
     "Discuss recommended customer supplied consumables to have on hand.",
 ]
 # (parameter, unit, default setpoint) ; parameter None = free row with editable name
-MEASUREMENTS = [
+CLARUS_MEASUREMENTS = [
     ("AC line voltage", "VAC", "230"),
     ("Firmware version", "", ""),
     ("FID 1 polarizing voltage", "V", ""),
@@ -163,6 +163,79 @@ MEASUREMENTS = [
     (None, "", ""),
     (None, "", ""),
 ]
+
+
+# ---------------------------------------------------------------- TurboMatrix headspace sampler
+# Sources: PerkinElmer TurboMatrix consumables reference guide (009709C) and HS sample head parts list;
+# part numbers given as a reminder, check against the instrument model (HS 16/40/110, HS Trap).
+TM_GENERAL = [
+    "Ask user about performance since last visit (repeatability, carryover, ghost peaks, pressure errors).",
+    "Check incoming AC line voltage for proper levels and grounding (value in measurement table).",
+    "Inspect carrier gas supply line, filters and traps; replace if necessary with customer supplied spares.",
+    "Leak check all fittings from gas source to headspace sampler, if possible.",
+    "Inspect and clean electronic cooling fans and oven vents.",
+    "Inspect and clean interior and exterior as needed.",
+]
+TM_MECHANICAL = [
+    "Check firmware version. Upgrade to current levels if necessary.",
+    "Run instrument self-test / diagnostics. Review and clear the error log.",
+    "Check thermostatting oven temperature. Calibrate if necessary (values in measurement table).",
+    "Check sample needle (head) temperature (values in measurement table).",
+    "Check transfer line temperature, heater, sensor and insulation (values in measurement table).",
+    "Replace needle seal O-rings, upper and lower seal assemblies (O-ring B0198110, removal tool B0147449). "
+    "Replace needle seal assembly (B0500833) if worn.",
+    "Inspect sampling needle for bends, burrs, blockage or contamination. Clean or replace as necessary.",
+    "Inspect fused-silica transfer line: trim ends, replace ferrules (graphite/Vespel 09920104 / 09920105) "
+    "and check the connection at the GC inlet.",
+    "Check carrier (column head) pressure and vial pressurization pressure. Adjust if necessary.",
+    "Perform carrier gas and sample head leak tests (pressure decay). Replace seals if test fails.",
+    "Check vial tray / magazine transport, alignment and vial sensor; replace sensor if worn.",
+    "Check oven carousel rotation, vial lift (elevator) and vial ejection.",
+    "Check method timings (thermostat, pressurize, inject, withdraw) against customer method.",
+    "Check remote start / ready communication with the GC.",
+    "HS Trap only: check trap temperatures and dry purge; replace adsorbent trap if necessary.",
+]
+TM_EXTRA = [("perf", "PERFORMANCE CHECK", [
+    "Run a blank vial and check for carryover / ghost peaks.",
+    "Run check standard (min. 5 vials) and record area repeatability (RSD in measurement table).",
+])]
+TM_REVIEW = [
+    "Review work performed with user.",
+    "Review routine maintenance procedures with user (needle seal O-rings, vials, septa, caps).",
+    "Discuss recommended customer supplied consumables to have on hand.",
+]
+TM_MEASUREMENTS = [
+    ("AC line voltage", "VAC", "230"),
+    ("Firmware version", "", ""),
+    ("Oven (thermostat) temperature", "°C", "80"),
+    ("Needle temperature", "°C", "90"),
+    ("Transfer line temperature", "°C", "100"),
+    ("Carrier / column head pressure", "psig", ""),
+    ("Vial pressurization pressure", "psig", ""),
+    ("Thermostatting time", "min", ""),
+    ("Pressurize time", "min", ""),
+    ("Inject time", "min", ""),
+    ("Withdraw time", "min", ""),
+    ("Trap low / high temp. (HS Trap)", "°C", ""),
+    ("Area repeatability (RSD)", "%", ""),
+    (None, "", ""),
+    (None, "", ""),
+]
+
+INSTRUMENTS = {
+    "clarus": dict(
+        title="Clarus GC – PM Visit Checklist", header="CLARUS GC", web_name="Clarus GC",
+        footer="PerkinElmer – Clarus GC Preventive Maintenance – fillable form",
+        out="Clarus_GC_PM_Checklist_fillable.pdf", web_sub="",
+        general=CLARUS_GENERAL, mech_title="MECHANICAL", mechanical=CLARUS_MECHANICAL,
+        review=CLARUS_REVIEW, measurements=CLARUS_MEASUREMENTS),
+    "turbomatrix": dict(
+        title="TurboMatrix HS – PM Visit Checklist", header="TURBOMATRIX HS", web_name="TurboMatrix HS",
+        footer="PerkinElmer – TurboMatrix Headspace Preventive Maintenance – fillable form",
+        out="TurboMatrix_HS_PM_Checklist_fillable.pdf", web_sub="turbomatrix",
+        general=TM_GENERAL, mech_title="MECHANICAL – HEADSPACE SAMPLER", mechanical=TM_MECHANICAL,
+        extra=TM_EXTRA, review=TM_REVIEW, measurements=TM_MEASUREMENTS, remarks_h=60),
+}
 
 
 def page1(c):
@@ -190,9 +263,10 @@ def page1(c):
     cell(c, x2, y + rh, 2.5 * cw, rh, "Phone Number", "contact_phone")
     cell(c, x2, y, 2.5 * cw, rh, "PO Number", "po_number")
     y -= 8
-    y = checklist(c, y, "gen", "GENERAL", GENERAL)
+    y = checklist(c, y, "gen", "GENERAL", CFG["general"])
     y -= 8
-    y = checklist(c, y, "mech", "MECHANICAL", MECHANICAL)
+    y = checklist(c, y, "mech", CFG["mech_title"], CFG["mechanical"])
+    assert y > 26, f"page 1 overflow ({y:.0f})"
     return y
 
 
@@ -213,7 +287,7 @@ def page2(c):
         label(c, x + 4, y + 4, name.upper(), size=7, color=BLUE, bold=True)
         x += w
     rh = 17
-    for r, (param, unit, sp) in enumerate(MEASUREMENTS, 1):
+    for r, (param, unit, sp) in enumerate(CFG["measurements"], 1):
         y -= rh
         if r % 2 == 0:
             c.setFillColor(LIGHT); c.rect(M, y, W - 2 * M, rh, stroke=0, fill=1); c.setFillColor(black)
@@ -238,13 +312,16 @@ def page2(c):
                 tf(c, f"{n}_comment", fx, fy, fw, fh, tip="Comment", size=8)
             x += w
     y -= 8
+    for key, title, items in CFG.get("extra", []):
+        y = checklist(c, y, key, title, items)
+        y -= 8
     # ---- review
-    y = checklist(c, y, "rev", "REVIEW", REVIEW)
+    y = checklist(c, y, "rev", "REVIEW", CFG["review"])
     y -= 8
     # ---- remarks
     y -= 15
     section_bar(c, y, "REMARKS / PARTS REPLACED / RECOMMENDATIONS")
-    rem_h = 92
+    rem_h = CFG.get("remarks_h", 92)
     y -= rem_h
     c.setStrokeColor(LINE); c.rect(M, y, W - 2 * M, rem_h)
     tf(c, "remarks", M + 2, y + 2, W - 2 * M - 4, rem_h - 4, tip="Remarks", multiline=True, size=9)
@@ -272,11 +349,20 @@ def page2(c):
         sx, sy, sw, sh = x + 5, y + 42, half - 10, box_h - 57
         c.setStrokeColor(BLUE); c.setDash(3, 2); c.rect(sx, sy, sw, sh); c.setDash()
         sig_fields.append((1, f"{key}_signature", (sx, sy, sx + sw, sy + sh)))
+    assert y > 26, f"page 2 overflow ({y:.0f})"
 
 
-def build():
+def build(inst):
+    global CFG, OUT, WEB, SIGN_URL
+    CFG = INSTRUMENTS[inst]
+    date_fields.clear(); sig_fields.clear()
+    OUT = os.path.join(HERE, CFG["out"])
+    WEB = os.path.join(WEB_ROOT, CFG["web_sub"])
+    # address of the touchscreen signature page opened by the "Click here to sign" buttons
+    # (override with SIGN_URL=..., e.g. a local server http://192.168.1.50:8765/sign.html)
+    SIGN_URL = os.environ.get("SIGN_URL", SITE + ("/" + CFG["web_sub"] if CFG["web_sub"] else "") + "/sign")
     c = canvas.Canvas(TMP, pagesize=A4)
-    c.setTitle("Clarus GC – PM Visit Checklist")
+    c.setTitle(CFG["title"])
     c.setAuthor("PerkinElmer Service")
     page1(c); c.showPage()
     page2(c); c.showPage()
@@ -355,7 +441,7 @@ def build():
                 NameObject("/K"): js(f'AFDate_KeystrokeEx("{DATE_FMT}");'),
             })
     acro[NameObject("/NeedAppearances")] = __import__("pypdf").generic.BooleanObject(True)
-    writer.add_metadata({"/Title": "Clarus GC – PM Visit Checklist"})
+    writer.add_metadata({"/Title": CFG["title"]})
     with open(OUT, "wb") as fh:
         writer.write(fh)
     os.remove(TMP)
@@ -369,6 +455,8 @@ def build():
     print("written", OUT)
     # copy template + field config for the touchscreen web app
     import shutil
+    if CFG["web_sub"]:
+        make_sub_pages(WEB)
     if os.path.isdir(WEB):
         shutil.copy(OUT, os.path.join(WEB, "template.pdf"))
         shutil.copy(OUT, os.path.join(WEB, "template.bin"))   # same bytes, not intercepted by PDF extensions
@@ -376,10 +464,11 @@ def build():
         with open(OUT, "rb") as fh, open(os.path.join(WEB, "template.js"), "w") as js_fh:
             js_fh.write("window.PM_TEMPLATE_B64=\"" + base64.b64encode(fh.read()).decode() + "\";\n")
         cfg = {
-            "sections": [{"key": "gen", "title": "GENERAL", "items": GENERAL},
-                         {"key": "mech", "title": "MECHANICAL", "items": MECHANICAL},
-                         {"key": "rev", "title": "REVIEW", "items": REVIEW}],
-            "measurements": [{"param": p or "", "unit": u, "setpoint": sp} for p, u, sp in MEASUREMENTS],
+            "sections": [{"key": "gen", "title": "GENERAL", "items": CFG["general"]},
+                         {"key": "mech", "title": CFG["mech_title"], "items": CFG["mechanical"]}]
+                        + [{"key": k, "title": t, "items": it} for k, t, it in CFG.get("extra", [])]
+                        + [{"key": "rev", "title": "REVIEW", "items": CFG["review"]}],
+            "measurements": [{"param": p or "", "unit": u, "setpoint": sp} for p, u, sp in CFG["measurements"]],
             "dateFields": date_fields,
             "signatures": [n for _, n, _ in sig_fields],
         }
@@ -388,5 +477,25 @@ def build():
         print("web app assets updated")
 
 
+def make_sub_pages(web):
+    """Web pages of another instrument: copies of the Clarus pages with their own title,
+    template.js and form.json, sharing logo / signpad / pdf-lib with the parent folder."""
+    os.makedirs(web, exist_ok=True)
+    for page in ("index.html", "sign.html"):
+        with open(os.path.join(WEB_ROOT, page), encoding="utf-8") as fh:
+            html = fh.read()
+        html = (html.replace("Clarus GC – PM Visit Checklist", CFG["title"])
+                    .replace("<h1>Clarus GC<small>", f"<h1>{CFG['web_name']}<small>")
+                    .replace('src="logo.jpg"', 'src="../logo.jpg"')
+                    .replace('src="signpad.js"', 'src="../signpad.js"')
+                    .replace('src="pdf-lib.min.js"', 'src="../pdf-lib.min.js"'))
+        with open(os.path.join(web, page), "w", encoding="utf-8") as fh:
+            head, rest = html.split("\n", 1)   # keep <!DOCTYPE html> first (standards mode)
+            fh.write(head + "\n<!-- generated by docs/perkinelmer/build_form.py from ../" + page + " (do not edit) -->\n" + rest)
+
+
 if __name__ == "__main__":
-    build()
+    import sys
+    arg = sys.argv[1] if len(sys.argv) > 1 else "clarus"
+    for inst in (INSTRUMENTS if arg == "all" else [arg]):
+        build(inst)
