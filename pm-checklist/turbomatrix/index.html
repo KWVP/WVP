@@ -29,6 +29,8 @@
   textarea { resize:vertical; min-height:80px; }
   .item { display:flex; align-items:flex-start; gap:12px; padding:10px 14px; border-top:1px solid var(--line); flex-wrap:wrap; }
   .item:nth-child(odd) { background:#FAFCFE; }
+  .item > div:first-child { flex:1 1 320px; }
+  .item .chk.sub { font-size:13px; margin:8px 0 0 34px; flex:none; }
   .item .chk { display:flex; gap:12px; align-items:flex-start; flex:1 1 320px; cursor:pointer; font-size:15px; }
   .item .com { flex:1 1 220px; }
   .item .com input { padding:7px 9px; font-size:15px; }
@@ -188,9 +190,12 @@
   const host = $("#sections");
   function checklist(sec) {
     const el = document.createElement("section");
-    el.innerHTML = `<h2>${sec.title}</h2>` + sec.items.map((t, i) => {
+    el.innerHTML = `<h2>${sec.title}</h2>` + sec.items.map((it, i) => {
       const n = `${sec.key}_${String(i + 1).padStart(2, "0")}`;
-      return `<div class="item"><label class="chk"><input type="checkbox" data-f="${n}"><span>${esc(t)}</span></label>
+      const t = typeof it === "string" ? it : it.text;
+      const subs = (it.subs || []).map((s) =>
+        `<label class="chk sub"><input type="checkbox" data-f="${n}_${s.key}"><span>${esc(s.label)}</span></label>`).join("");
+      return `<div class="item"><div><label class="chk"><input type="checkbox" data-f="${n}"><span>${esc(t)}</span></label>${subs}</div>
               <div class="com"><input type="text" data-f="${n}_comment" placeholder="Comment / value"></div></div>`;
     }).join("");
     return el;
@@ -209,7 +214,7 @@
         <td class="c"><input type="checkbox" data-f="${n}_ok"></td>
         <td><input type="text" data-f="${n}_comment"></td></tr>`;
     }).join("") + `</tbody></table></div>`;
-  host.append(checklist(cfg.sections[0]), checklist(cfg.sections[1]), meas, checklist(cfg.sections[2]));
+  host.append(checklist(cfg.sections[0]), checklist(cfg.sections[1]), meas, ...cfg.sections.slice(2).map(checklist));
 
   // ---------- defaults / draft ----------
   const today = new Date().toISOString().slice(0, 10);
