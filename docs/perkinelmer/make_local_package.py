@@ -11,11 +11,15 @@ LOCAL = os.path.join(HERE, "local")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "PM-Checklist-Signature-local.zip")
 TOP = "PM-Checklist-Signature"
 WEB_FILES = ["index.html", "sign.html", "signpad.js", "pdf-lib.min.js", "template.pdf", "template.bin", "template.js", "form.json", "logo.jpg"]
+TM_FILES = ["index.html", "sign.html", "template.pdf", "template.bin", "template.js", "form.json"]
 
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
     z.write(os.path.join(HERE, "Clarus_GC_PM_Checklist_fillable.pdf"), f"{TOP}/Clarus_GC_PM_Checklist.pdf")
+    z.write(os.path.join(HERE, "TurboMatrix_HS_PM_Checklist_fillable.pdf"), f"{TOP}/TurboMatrix_HS_PM_Checklist.pdf")
     for f in sorted(os.listdir(LOCAL)):
         z.write(os.path.join(LOCAL, f), f"{TOP}/{f}")
     for f in WEB_FILES:
         z.write(os.path.join(WEB, f), f"{TOP}/web/{f}")
+    for f in TM_FILES:   # TurboMatrix pages (share logo / signpad / pdf-lib with web/)
+        z.write(os.path.join(WEB, "turbomatrix", f), f"{TOP}/web/turbomatrix/{f}")
 print("written", OUT)

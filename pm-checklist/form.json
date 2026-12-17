@@ -28,8 +28,7 @@
     "Check autosampler vial sensor for wear and replace if necessary.",
     "Remove syringe, manually flush. Replace with customer supplied spare if necessary.",
     "Run instrument diagnostics. Refer to Clarus GC Diagnostics Summary Sheet (PMCLRS004.pdf).",
-    "Run autosampler diagnostics. Refer to Clarus GC Diagnostics Summary Sheet.",
-    "Clean exterior and interior of instrument."
+    "Run autosampler diagnostics. Refer to Clarus GC Diagnostics Summary Sheet."
    ]
   },
   {
@@ -46,82 +45,98 @@
   {
    "param": "AC line voltage",
    "unit": "VAC",
-   "setpoint": "230"
+   "setpoint": "230",
+   "tol": "± 10 %"
   },
   {
    "param": "Firmware version",
    "unit": "",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "FID 1 polarizing voltage",
    "unit": "V",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "FID 2 polarizing voltage",
    "unit": "V",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Oven temperature",
    "unit": "°C",
-   "setpoint": "100"
+   "setpoint": "100",
+   "tol": ""
   },
   {
    "param": "Air 1 (detector)",
    "unit": "mL/min",
-   "setpoint": "400"
+   "setpoint": "400",
+   "tol": ""
   },
   {
    "param": "H2 1 (detector)",
    "unit": "mL/min",
-   "setpoint": "40"
+   "setpoint": "40",
+   "tol": ""
   },
   {
    "param": "Split 1",
    "unit": "mL/min",
-   "setpoint": "10"
+   "setpoint": "10",
+   "tol": ""
   },
   {
    "param": "Carrier 1",
    "unit": "psig / mL/min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Air 2 (detector)",
    "unit": "mL/min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "H2 2 (detector)",
    "unit": "mL/min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Split 2",
    "unit": "mL/min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Carrier 2",
    "unit": "psig / mL/min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "",
    "unit": "",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "",
    "unit": "",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "",
    "unit": "",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   }
  ],
  "dateFields": [
