@@ -196,13 +196,14 @@
   }
   const meas = document.createElement("section");
   meas.innerHTML = `<h2>MEASUREMENTS – SETPOINT vs MEASURED</h2><div class="table-wrap"><table>
-    <thead><tr><th style="width:28%">PARAMETER</th><th style="width:14%">UNIT</th><th style="width:13%">SETPOINT</th>
-    <th style="width:13%">MEASURED</th><th style="width:6%">OK</th><th>COMMENT</th></tr></thead><tbody>` +
+    <thead><tr><th style="width:24%">PARAMETER</th><th style="width:10%">UNIT</th><th style="width:10%">SETPOINT</th>
+    <th style="width:13%">TOLERANCE</th><th style="width:10%">MEASURED</th><th style="width:6%">PASS</th><th>COMMENT</th></tr></thead><tbody>` +
     cfg.measurements.map((m, i) => {
       const n = `m${String(i + 1).padStart(2, "0")}`;
       return `<tr><td><input type="text" data-f="${n}_param" value="${esc(m.param)}"></td>
         <td><input type="text" data-f="${n}_unit" value="${esc(m.unit)}"></td>
         <td><input type="text" data-f="${n}_setpoint" value="${esc(m.setpoint)}" inputmode="decimal"></td>
+        <td><input type="text" data-f="${n}_tol" value="${esc(m.tol || "")}" placeholder="e.g. ± 2"></td>
         <td class="measured"><input type="text" data-f="${n}_measured" inputmode="decimal"></td>
         <td class="c"><input type="checkbox" data-f="${n}_ok"></td>
         <td><input type="text" data-f="${n}_comment"></td></tr>`;

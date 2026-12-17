@@ -55,77 +55,92 @@
   {
    "param": "AC line voltage",
    "unit": "VAC",
-   "setpoint": "230"
+   "setpoint": "230",
+   "tol": "± 10 %"
   },
   {
    "param": "Firmware version",
    "unit": "",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Oven (thermostat) temperature",
    "unit": "°C",
-   "setpoint": "80"
+   "setpoint": "80",
+   "tol": ""
   },
   {
    "param": "Needle temperature",
    "unit": "°C",
-   "setpoint": "90"
+   "setpoint": "90",
+   "tol": ""
   },
   {
    "param": "Transfer line temperature",
    "unit": "°C",
-   "setpoint": "100"
+   "setpoint": "100",
+   "tol": ""
   },
   {
    "param": "Carrier / column head pressure",
    "unit": "psig",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Vial pressurization pressure",
    "unit": "psig",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Thermostatting time",
    "unit": "min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Pressurize time",
    "unit": "min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Inject time",
    "unit": "min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Withdraw time",
    "unit": "min",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Trap low / high temp. (HS Trap)",
    "unit": "°C",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "Area repeatability (RSD)",
    "unit": "%",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "",
    "unit": "",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   },
   {
    "param": "",
    "unit": "",
-   "setpoint": ""
+   "setpoint": "",
+   "tol": ""
   }
  ],
  "dateFields": [

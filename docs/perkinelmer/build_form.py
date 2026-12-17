@@ -146,7 +146,7 @@ CLARUS_REVIEW = [
 ]
 # (parameter, unit, default setpoint) ; parameter None = free row with editable name
 CLARUS_MEASUREMENTS = [
-    ("AC line voltage", "VAC", "230"),
+    ("AC line voltage", "VAC", "230", "± 10 %"),
     ("Firmware version", "", ""),
     ("FID 1 polarizing voltage", "V", ""),
     ("FID 2 polarizing voltage", "V", ""),
@@ -205,7 +205,7 @@ TM_REVIEW = [
     "Discuss recommended customer supplied consumables to have on hand.",
 ]
 TM_MEASUREMENTS = [
-    ("AC line voltage", "VAC", "230"),
+    ("AC line voltage", "VAC", "230", "± 10 %"),
     ("Firmware version", "", ""),
     ("Oven (thermostat) temperature", "°C", "80"),
     ("Needle temperature", "°C", "90"),
@@ -276,7 +276,7 @@ def page2(c):
     # ---- measurement table
     y -= 15
     section_bar(c, y, "MEASUREMENTS – SETPOINT vs MEASURED")
-    cols = [("Parameter", 160), ("Unit", 70), ("Setpoint", 70), ("Measured", 70), ("OK", 30)]
+    cols = [("Parameter", 138), ("Unit", 56), ("Setpoint", 56), ("Tolerance", 72), ("Measured", 56), ("Pass", 30)]
     used = sum(w for _, w in cols)
     cols.append(("Comment", W - 2 * M - used))
     rh_head = 14
@@ -287,7 +287,8 @@ def page2(c):
         label(c, x + 4, y + 4, name.upper(), size=7, color=BLUE, bold=True)
         x += w
     rh = 17
-    for r, (param, unit, sp) in enumerate(CFG["measurements"], 1):
+    for r, (param, unit, sp, *tol) in enumerate(CFG["measurements"], 1):
+        tol = tol[0] if tol else ""
         y -= rh
         if r % 2 == 0:
             c.setFillColor(LIGHT); c.rect(M, y, W - 2 * M, rh, stroke=0, fill=1); c.setFillColor(black)
@@ -305,9 +306,12 @@ def page2(c):
                 tf(c, f"{n}_setpoint", fx, fy, fw, fh, tip=f"{param or 'Row'} setpoint", value=sp,
                    size=9)
             elif ci == 3:
-                tf(c, f"{n}_measured", fx, fy, fw, fh, tip=f"{param or 'Row'} measured", size=9)
+                tf(c, f"{n}_tol", fx, fy, fw, fh, tip=f"{param or 'Row'} tolerance (acceptable range)",
+                   value=tol, size=8.5)
             elif ci == 4:
-                cb(c, f"{n}_ok", x + (w - 11) / 2, y + 3, size=11, tip=f"{param or 'Row'} OK")
+                tf(c, f"{n}_measured", fx, fy, fw, fh, tip=f"{param or 'Row'} measured", size=9)
+            elif ci == 5:
+                cb(c, f"{n}_ok", x + (w - 11) / 2, y + 3, size=11, tip=f"{param or 'Row'} PASS")
             else:
                 tf(c, f"{n}_comment", fx, fy, fw, fh, tip="Comment", size=8)
             x += w
@@ -468,7 +472,8 @@ def build(inst):
                          {"key": "mech", "title": CFG["mech_title"], "items": CFG["mechanical"]}]
                         + [{"key": k, "title": t, "items": it} for k, t, it in CFG.get("extra", [])]
                         + [{"key": "rev", "title": "REVIEW", "items": CFG["review"]}],
-            "measurements": [{"param": p or "", "unit": u, "setpoint": sp} for p, u, sp in CFG["measurements"]],
+            "measurements": [{"param": m[0] or "", "unit": m[1], "setpoint": m[2], "tol": m[3] if len(m) > 3 else ""}
+                             for m in CFG["measurements"]],
             "dateFields": date_fields,
             "signatures": [n for _, n, _ in sig_fields],
         }
