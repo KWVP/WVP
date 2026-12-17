@@ -10,7 +10,7 @@ WEB = os.path.join(HERE, "..", "..", "pm-checklist")
 LOCAL = os.path.join(HERE, "local")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "PM-Checklist-Signature-local.zip")
 TOP = "PM-Checklist-Signature"
-WEB_FILES = ["index.html", "sign.html", "signpad.js", "pdf-lib.min.js", "template.pdf", "template.bin", "template.js", "form.json", "logo.jpg"]
+WEB_FILES = ["index.html", "sign.html", "signpad.js", "filename.js", "pdf-lib.min.js", "template.pdf", "template.bin", "template.js", "form.json", "logo.jpg"]
 TM_FILES = ["index.html", "sign.html", "template.pdf", "template.bin", "template.js", "form.json"]
 
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:

@@ -493,6 +493,7 @@ def make_sub_pages(web):
                     .replace("<h1>Clarus GC<small>", f"<h1>{CFG['web_name']}<small>")
                     .replace('src="logo.jpg"', 'src="../logo.jpg"')
                     .replace('src="signpad.js"', 'src="../signpad.js"')
+                    .replace('src="filename.js"', 'src="../filename.js"')
                     .replace('src="pdf-lib.min.js"', 'src="../pdf-lib.min.js"'))
         with open(os.path.join(web, page), "w", encoding="utf-8") as fh:
             head, rest = html.split("\n", 1)   # keep <!DOCTYPE html> first (standards mode)

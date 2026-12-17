@@ -83,6 +83,7 @@
 <script>window.PDFLib || document.write('<script src="pdf-lib.min.js"><\/script>');</script>
 <script src="template.js"></script>
 <script src="signpad.js"></script>
+<script src="filename.js"></script>
 <script>
 (function () {
   // Blank template. First choice: embedded in template.js (base64) so no binary download is needed:
@@ -123,11 +124,12 @@
     const f = e.target.files[0]; if (!f) return;
     $("#err").textContent = ""; $("#done").textContent = ""; $("#share").hidden = true; sigs = {};
     try {
-      pdfBytes = await f.arrayBuffer(); fileName = f.name;
+      pdfBytes = await f.arrayBuffer();
       const doc = await PDFLib.PDFDocument.load(pdfBytes);
       const form = doc.getForm();
       const has = (n) => { try { form.getField(n); return true; } catch (_) { return false; } };
       const txt = (n) => { try { return form.getTextField(n).getText() || ""; } catch (_) { return ""; } };
+      fileName = pmFileName(txt);
       available = { engineer: has("engineer_signature"), customer: has("customer_signature") };
       if (!available.engineer && !available.customer) {
         $("#err").textContent = "This PDF has no signature box left to sign (wrong file, or already signed).";
@@ -148,7 +150,7 @@
   async function startFromAcrobat() {
     const v = (n) => (prefill[n] || "").trim();
     pdfBytes = await fetchTemplate();
-    fileName = ["PM", v("model"), v("serial_no"), v("service_order")].filter(Boolean).join("_").replace(/[^\w-]+/g, "_") + ".pdf";
+    fileName = pmFileName(v);
     available = { engineer: true, customer: true };
     $("#s1 h2").textContent = "1. Report received from Acrobat Reader";
     $("#s1 .file").innerHTML = "";
